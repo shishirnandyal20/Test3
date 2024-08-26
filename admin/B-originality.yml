@@ -50,7 +50,7 @@ declaration: >-
 # Sign *your* name and uids here. (Remove entries if you have fewer
 # than three members.)
 signatures:
-  - name: Shishir   Nandyal     
+  - name: Shishir  Nandyal
     uid: u7956713
   - name: Jingyu Chen
     uid: u7950241
