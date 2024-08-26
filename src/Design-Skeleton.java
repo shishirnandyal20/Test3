@@ -1,7 +1,7 @@
 import java.util.List;
 
 // Game Class
-public class Game {
+class Game {
     private List<Player> players;
     private Facade facade;
     private int currentPlayerIndex;
