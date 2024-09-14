@@ -1,42 +1,41 @@
 package comp1110.ass2;
 
+import comp1110.ass2.gui.Colour;
 import java.util.ArrayList;
 import java.util.List;
 
 public class DiceRoller {
-    private final List<DieColor> dice;  // List to store the result of the dice roll
+    private List<Dice> diceList;
 
+    // Constructor to initialize 5 dice
     public DiceRoller() {
-        dice = new ArrayList<>();
-    }
-
-    // Roll 5 dice and assign a random color to each die
-    public void rollDice() {
-        dice.clear();  // Clear previous results
+        diceList = new ArrayList<>();
         for (int i = 0; i < 5; i++) {
-            dice.add(DieColor.getRandomColor());
+            diceList.add(new Dice());  // Create 5 dice, each using a random color from Colour.java
         }
     }
 
-    // Get the list of rolled dice
-    public List<DieColor> getDice() {
-        return dice;
-    }
-
-    // Programmatically replace white dice with a chosen color
-    public void replaceWhiteDice(DieColor replacementColor) {
-        for (int i = 0; i < dice.size(); i++) {
-            if (dice.get(i) == DieColor.WHITE) {
-                dice.set(i, replacementColor);  // Replace WHITE with the provided color
-            }
+    // Method to roll all 5 dice
+    public void rollAllDice() {
+        for (Dice dice : diceList) {
+            dice.roll();  // Roll each dice
         }
     }
 
-    // Print the result of the dice roll
-    public void printDice() {
-        System.out.println("Dice roll results:");
-        for (int i = 0; i < dice.size(); i++) {
-            System.out.println("Die " + (i + 1) + ": " + dice.get(i));
+    // Method to display the result of all 5 dice
+    public void displayDiceResults() {
+        for (int i = 0; i < diceList.size(); i++) {
+            System.out.println("Dice " + (i + 1) + " shows: " + diceList.get(i).getColor());
         }
+    }
+
+    public static void main(String[] args) {
+        DiceRoller roller = new DiceRoller();
+        System.out.println("Initial roll:");
+        roller.displayDiceResults();  // Show initial results
+
+        System.out.println("\nRolling all dice again:");
+        roller.rollAllDice();  // Roll all dice again
+        roller.displayDiceResults();  // Show the results after rolling again
     }
 }
