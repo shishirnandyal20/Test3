@@ -14,7 +14,7 @@ public class TileDefinitions {
 
             // Blue tiles
             Map.entry("B2", new int[][]{{0, 0}, {0, 1}}),                         // B2: Same as R2
-            Map.entry("B3", new int[][]{{0, 0, 0}, {0, 1, 2}}),                   // B3: Same as R3
+            Map.entry("B3", new int[][]{{1, 0, 1}, {1, 0, 0}}),                   // B3: Same as R3
             Map.entry("B4L", new int[][]{{1, 1, 0, 1}, {0, 1, 2, 2}}),            // B4L: "L" shape
             Map.entry("B4R", new int[][]{{0, 0, 0, 1}, {0, 1, 2, 2}}),            // B4R: Mirrored "L"
             Map.entry("B5", new int[][]{{2, 1, 1, 1, 0}, {2, 2, 1, 0, 2}})
