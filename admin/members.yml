@@ -3,10 +3,9 @@
 #
 
 members:
-  - uid:u7956713
-    name:Shishir Nandyal
-  - uid:u7950241
-    name:Jingyu Chen
-  - uid:u7763790
-    name:Vrushabh Vijay Dhoke
-
+  - name:Shishir Nandyal     
+    uid:u7956713
+  - name:Jingyu Chen
+    uid:u7950241
+  - name:Vrushabh Vijay Dhoke
+    uid:u7763790
