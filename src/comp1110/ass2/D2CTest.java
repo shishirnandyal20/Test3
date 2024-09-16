@@ -7,14 +7,6 @@ import comp1110.ass2.gui.LibraryView;
 
 public class D2CTest {
 
-    /**
-     * Test case: We're rolling 3 red dice, 1 blue dice, and 1 white dice (which can be any color).
-     * - The player should be able to pick a red size 3 tile (R3).
-     * - The player should also be able to pick a red size 4 tile (R4) since the white dice can fill in as a red one.
-     * - The player should NOT be able to pick a blue size 3 tile (B3) because there's only 1 blue dice.
-     * - The player should be able to pick a blue size 2 tile (B2) since the white dice can help out.
-     * - The player should NOT be able to pick a blue size 5 tile (B5) because we don't have enough dice.
-     */
     @Test
     public void testTileSelectionWithWildcards() {
         Game game = new Game();
@@ -29,12 +21,6 @@ public class D2CTest {
         assertFalse(game.canSelectTile("B5"), "Blue size 5 tile should NOT be allowed (not enough dice)");
     }
 
-    /**
-     * Test case: Trying to pick tiles that don't match any of the rolled dice.
-     * - There are no yellow dice, so picking a yellow tile should NOT work.
-     * - There are no green dice, so green tiles shouldn't be allowed either.
-     * - Same goes for purple tiles – no purple dice, so can't pick those.
-     */
     @Test
     public void testTileSelectionForNonRolledColors() {
         Game game = new Game();
@@ -49,11 +35,6 @@ public class D2CTest {
         assertFalse(game.canSelectTile("P3"), "Purple size 3 tile should NOT be allowed (no purple dice)");
     }
 
-    /**
-     * Test case: White dice is a wildcard, but we shouldn't be able to select tiles without at least one actual color dice.
-     * - Even though we have a white dice, green tiles should NOT be allowed (no green dice were rolled).
-     * - Same for purple – can't pick purple tiles if no purple dice were rolled.
-     */
     @Test
     public void testTileSelectionWithWildcardNotAllowedIfNoBaseColor() {
         Game game = new Game();
@@ -63,11 +44,6 @@ public class D2CTest {
         assertFalse(game.canSelectTile("P2"), "Purple size 2 tile should NOT be allowed (no purple dice rolled)");
     }
 
-    /**
-     * Test case: Switching players after each turn.
-     * - Player 1 should go first, and after calling nextPlayer(), it should switch to Player 2.
-     * - After Player 2's turn, calling nextPlayer() should switch it back to Player 1.
-     */
     @Test
     public void testNextPlayerSwitch() {
         Game game = new Game();
@@ -79,14 +55,15 @@ public class D2CTest {
         game.nextPlayer();
         assertEquals(0, game.getCurrentPlayer(), "After Player 2's turn, it should switch back to Player 1");
     }
+
     @Test
     public void testSpecificTilePlacements() {
         String[][] tilePlacements = {
-                {"Y3", "1", "1", "3", "0"},
-                {"Y3", "2", "0", "0", "1"},
-                {"Y3", "2", "0", "3", "0"},
-                {"Y3", "1", "0", "3", "0"},
-                {"Y3", "1", "0", "0", "0"}
+                {"Y3", "1", "1", "3"},
+                {"Y3", "2", "0", "0"},
+                {"Y3", "2", "0", "3"},
+                {"Y3", "1", "0", "3"},
+                {"Y3", "1", "0", "0"}
         };
 
         for (String[] placement : tilePlacements) {
@@ -96,20 +73,19 @@ public class D2CTest {
             int x = Integer.parseInt(placement[1]);
             int y = Integer.parseInt(placement[2]);
             int rotation = Integer.parseInt(placement[3]);
-            int flip = Integer.parseInt(placement[4]);
 
-            boolean placed = game.placeTile(tileName, x, y, rotation, flip);
+            boolean placed = game.placeTile(tileName, x, y, rotation);
 
-            System.out.printf("Placing %s at (%d, %d) with rotation %d and flip %d: %s\n",
-                    tileName, x, y, rotation, flip, placed ? "Successful" : "Failed");
+            System.out.printf("Placing %s at (%d, %d) with rotation %d: %s\n",
+                    tileName, x, y, rotation, placed ? "Successful" : "Failed");
 
             // Check if the placement is within bounds
             assertTrue(x >= 0 && x < 5 && y >= 0 && y < 9,
                     String.format("Placement (%d, %d) should be within bounds", x, y));
 
             // Verify that the tile was placed successfully
-            assertTrue(placed, String.format("Tile %s should be placeable at (%d, %d) with rotation %d and flip %d",
-                    tileName, x, y, rotation, flip));
+            assertTrue(placed, String.format("Tile %s should be placeable at (%d, %d) with rotation %d",
+                    tileName, x, y, rotation));
         }
     }
 }

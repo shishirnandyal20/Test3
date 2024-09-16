@@ -22,7 +22,6 @@ public class Player {
         }
     }
 
-
     public void printBoard() {
         for (int y = height - 1; y >= 0; y--) {
             for (int x = 0; x < width; x++) {
@@ -36,14 +35,13 @@ public class Player {
         return boardState;
     }
 
-    public boolean placeTile(String tileName, int x, int y, int rotation, int flip) {
+    public boolean placeTile(String tileName, int x, int y, int rotation) {
         int[][] tileShape = LibraryItem.tiles.get(tileName);
         if (tileShape == null) {
             return false;
         }
 
-        int[][] flippedShape = flipTileShape(tileShape, flip);
-        int[][] rotatedShape = rotateTileShape(flippedShape, rotation);
+        int[][] rotatedShape = rotateTileShape(tileShape, rotation);
 
         // Check if the tile is within bounds
         for (int i = 0; i < rotatedShape[0].length; i++) {
@@ -90,8 +88,7 @@ public class Player {
             boardState[tileY][tileX] = 'O';
         }
 
-
-        TilePlacement placement = new TilePlacement(tileName, x, y, rotation, flip, rotatedShape);
+        TilePlacement placement = new TilePlacement(tileName, x, y, rotation, rotatedShape);
         placedTiles.put(tileName, placement);
         return true;
     }
@@ -122,22 +119,6 @@ public class Player {
             int tileY = tile.y + tile.shapeOffsets[1][i];
             boardState[tileY][tileX] = '.';
         }
-    }
-
-    public int[][] flipTileShape(int[][] shape, int flip) {
-        int[] xOffsets = shape[0].clone();
-        int[] yOffsets = shape[1].clone();
-        int length = xOffsets.length;
-        int maxX = findMax(xOffsets);
-        int maxY = findMax(yOffsets);
-        for (int i = 0; i < length; i++) {
-            if (flip == 1) {
-                xOffsets[i] = maxX - xOffsets[i];
-            } else if (flip == 2) {
-                yOffsets[i] = maxY - yOffsets[i];
-            }
-        }
-        return new int[][]{xOffsets, yOffsets};
     }
 
     public int[][] rotateTileShape(int[][] shape, int rotation) {
@@ -185,14 +166,6 @@ public class Player {
         return min;
     }
 
-    public int findMax(int[] array) {
-        int max = array[0];
-        for (int val : array) {
-            if (val > max) max = val;
-        }
-        return max;
-    }
-
     public Map<String, TilePlacement> getPlacedTiles() {
         return placedTiles;
     }
@@ -202,15 +175,13 @@ public class Player {
         private final int x;
         private final int y;
         private final int rotation;
-        private final int flip;
         private final int[][] shapeOffsets;
 
-        public TilePlacement(String tileName, int x, int y, int rotation, int flip, int[][] shapeOffsets) {
+        public TilePlacement(String tileName, int x, int y, int rotation, int[][] shapeOffsets) {
             this.tileName = tileName;
             this.x = x;
             this.y = y;
             this.rotation = rotation;
-            this.flip = flip;
             this.shapeOffsets = shapeOffsets;
         }
 
@@ -230,7 +201,6 @@ public class Player {
         public int getX() { return x; }
         public int getY() { return y; }
         public int getRotation() { return rotation; }
-        public int getFlip() { return flip; }
         public int[][] getShapeOffsets() { return shapeOffsets; }
     }
 }

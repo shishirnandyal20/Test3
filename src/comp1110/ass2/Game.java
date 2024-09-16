@@ -20,7 +20,6 @@ public class Game {
         dice = new Dice[5];
         setInitialDice();
         tileMarker = new TileMarker();
-
     }
 
     private void setInitialDice() {
@@ -32,31 +31,14 @@ public class Game {
     }
 
     private void prefillPlayerOneBoard() {
-        players[0].placeTile("B3", 0, 0, 0, 1);
-        players[0].placeTile("G4L", 3, 0, 0, 0);
-//        players[0].placeTile("Y3", 2, 0, 0, 1);
-//        BoardPrinter.printBoard(this, 0);
+        players[0].placeTile("B3", 0, 0, 0);
+        players[0].placeTile("G4L", 3, 0, 0);
         players[0].printBoard();
-
     }
 
-    public boolean placeTile(String tileName, int x, int y, int rotation, int flip) {
-        boolean placed = players[currentPlayer].placeTile(tileName, x, y, rotation, flip);
-
-        return placed;
+    public boolean placeTile(String tileName, int x, int y, int rotation) {
+        return players[currentPlayer].placeTile(tileName, x, y, rotation);
     }
-
-//    public boolean placeTileWithMarker(String tileName, int x, int y, int rotation, int flip, int[] markerCoords) {
-//        boolean placed = players[currentPlayer].placeTile(tileName, x, y, rotation, flip);
-//        if (placed) {
-//            int[][] tileShape = LibraryItem.tiles.get(tileName);
-//            int[][] flippedShape = players[currentPlayer].flipTileShape(tileShape, flip);
-//            int[][] rotatedShape = players[currentPlayer].rotateTileShape(flippedShape, rotation);
-//            // Call TileMarker to mark the blocks
-//            players[currentPlayer].printBoard();
-//        }
-//        return placed;
-//    }
 
     public Colour[] getRolledDiceColors() {
         Colour[] colors = new Colour[dice.length];
