@@ -173,7 +173,7 @@ public class LibraryView extends ListView<Object> {
 
     }
 
-    static class LibraryItem {
+    public static class LibraryItem {
 	String name;
 	List<Coordinate> brickCoords; // ordered
 	boolean[] windows; // ith break is window (O)/[ ] here, else X/no pattern here
@@ -204,7 +204,7 @@ public class LibraryView extends ListView<Object> {
 	static int[][] a3 = new int[][]{{0, 1, 1}, {0, 0, 1}};
 	static int[][] s1 = new int[][]{{0}, {0}};
 
-	static Map<String, int[][]> tiles = Map.ofEntries
+	public static Map<String, int[][]> tiles = Map.ofEntries
 	    ( // Red
 	     Map.entry("R2", l2),
 	     Map.entry("R3", a3),

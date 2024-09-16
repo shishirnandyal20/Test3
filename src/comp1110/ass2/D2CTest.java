@@ -3,6 +3,7 @@ package comp1110.ass2;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import comp1110.ass2.Game;
+import comp1110.ass2.gui.LibraryView;
 
 public class D2CTest {
 
@@ -77,5 +78,38 @@ public class D2CTest {
 
         game.nextPlayer();
         assertEquals(0, game.getCurrentPlayer(), "After Player 2's turn, it should switch back to Player 1");
+    }
+    @Test
+    public void testSpecificTilePlacements() {
+        String[][] tilePlacements = {
+                {"Y3", "1", "1", "3", "0"},
+                {"Y3", "2", "0", "0", "1"},
+                {"Y3", "2", "0", "3", "0"},
+                {"Y3", "1", "0", "3", "0"},
+                {"Y3", "1", "0", "0", "0"}
+        };
+
+        for (String[] placement : tilePlacements) {
+            Game game = new Game();  // Create a new game instance for each placement attempt
+
+            String tileName = placement[0];
+            int x = Integer.parseInt(placement[1]);
+            int y = Integer.parseInt(placement[2]);
+            int rotation = Integer.parseInt(placement[3]);
+            int flip = Integer.parseInt(placement[4]);
+
+            boolean placed = game.placeTile(tileName, x, y, rotation, flip);
+
+            System.out.printf("Placing %s at (%d, %d) with rotation %d and flip %d: %s\n",
+                    tileName, x, y, rotation, flip, placed ? "Successful" : "Failed");
+
+            // Check if the placement is within bounds
+            assertTrue(x >= 0 && x < 5 && y >= 0 && y < 9,
+                    String.format("Placement (%d, %d) should be within bounds", x, y));
+
+            // Verify that the tile was placed successfully
+            assertTrue(placed, String.format("Tile %s should be placeable at (%d, %d) with rotation %d and flip %d",
+                    tileName, x, y, rotation, flip));
+        }
     }
 }
