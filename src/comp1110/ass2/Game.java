@@ -31,8 +31,9 @@ public class Game {
     }
 
     private void prefillPlayerOneBoard() {
-        players[0].placeTile("B3", 0, 0, 0);
+        players[0].placeTile("B3", 0, 0, 1);
         players[0].placeTile("G4L", 3, 0, 0);
+
         players[0].printBoard();
     }
 
