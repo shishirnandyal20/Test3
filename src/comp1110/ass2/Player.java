@@ -81,6 +81,21 @@ public class Player {
             }
         }
 
+        // Check if the tile has at least one tile below it
+        boolean hasTileBelow = false;
+        for (int i = 0; i < rotatedShape[0].length; i++) {
+            int tileX = x + rotatedShape[0][i];
+            int tileY = y + rotatedShape[1][i];
+            if (tileY == 0 || (tileY > 0 && boardState[tileY - 1][tileX] != '.')) {
+                hasTileBelow = true;
+                break;
+            }
+        }
+
+        if (!hasTileBelow) {
+            return false; // The tile is in the air, so we can't place it
+        }
+
         // Place the new tile
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
