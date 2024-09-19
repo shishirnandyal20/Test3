@@ -33,9 +33,9 @@ public class Game {
     private void prefillPlayerOneBoard() {
         players[0].placeTile("B3", 0, 0, 1);
         players[0].placeTile("G4L", 3, 0, 0);
-
-
-
+        players[1].placeTile("B3", 0, 0, 1);
+        players[1].placeTile("G4L", 3, 0, 0);
+//        players[1].printBoard();
     }
 
     public boolean placeTile(String tileName, int x, int y, int rotation) {
