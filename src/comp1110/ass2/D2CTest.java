@@ -5,8 +5,17 @@ import static org.junit.jupiter.api.Assertions.*;
 import comp1110.ass2.Game;
 import comp1110.ass2.gui.LibraryView;
 
-public class D2CTest {
+/**
+ * D2CTest class contains unit tests for validating various tile selection and placement logic,
+ * along with game flow, such as switching players and verifying tile placement with wildcards.
+ */
 
+public class D2CTest {
+    /**
+     * Tests the selection of tiles using wildcards.
+     * Validates that the correct tiles can be selected based on the available dice,
+     * including cases where wildcards (white dice) are used to augment selections.
+     */
     @Test
     public void testTileSelectionWithWildcards() {
         Game game = new Game();
@@ -21,6 +30,10 @@ public class D2CTest {
         assertFalse(game.canSelectTile("B5"), "Blue size 5 tile should NOT be allowed (not enough dice)");
     }
 
+    /**
+     * Tests tile selection when no dice of a specific color have been rolled.
+     * Ensures that tiles cannot be selected if there are no corresponding dice rolled for the color.
+     */
     @Test
     public void testTileSelectionForNonRolledColors() {
         Game game = new Game();
@@ -34,7 +47,10 @@ public class D2CTest {
         // Test purple tiles
         assertFalse(game.canSelectTile("P3"), "Purple size 3 tile should NOT be allowed (no purple dice)");
     }
-
+    /**
+     * Tests that wildcard dice (white dice) cannot replace the lack of base colored dice.
+     * Validates that wildcards alone are not sufficient to select tiles if no base colored dice are present.
+     */
     @Test
     public void testTileSelectionWithWildcardNotAllowedIfNoBaseColor() {
         Game game = new Game();
@@ -43,6 +59,11 @@ public class D2CTest {
         assertFalse(game.canSelectTile("G2"), "Green size 2 tile should NOT be allowed (no green dice rolled)");
         assertFalse(game.canSelectTile("P2"), "Purple size 2 tile should NOT be allowed (no purple dice rolled)");
     }
+
+    /**
+     * Tests the switching of players after each turn.
+     * Ensures that the game correctly alternates between Player 1 and Player 2.
+     */
 
     @Test
     public void testNextPlayerSwitch() {
@@ -56,6 +77,11 @@ public class D2CTest {
         assertEquals(0, game.getCurrentPlayer(), "After Player 2's turn, it should switch back to Player 1");
     }
 
+    /**
+     * Tests specific tile placements on the board.
+     * Ensures that tiles are placed within the bounds of the game board and validates the outcome of placement.
+     * The test outputs the result of each placement and performs assertions on the validity of the placements.
+     */
     @Test
     public void testSpecificTilePlacements() {
         String[][] tilePlacements = {
