@@ -29,6 +29,10 @@ public class DiceRoller {
         }
     }
 
+    public List<Dice> getDiceList() {
+        return diceList;  // Return the list of dice
+    }
+
     public static void main(String[] args) {
         DiceRoller roller = new DiceRoller();
         System.out.println("Initial roll:");
