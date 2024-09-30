@@ -6,46 +6,78 @@ import java.util.Map;
 import comp1110.ass2.gui.LibraryView.LibraryItem;
 
 public class Game {
-    protected final Player[] players; // Changed to protected for testing
+    protected final Player[] players;
+//    protected final AbilityManager[] abilityManagers;
     private int currentPlayer;
     private final Dice[] dice;
     private final TileMarker tileMarker;
 
-    public Game() {
-        players = new Player[2];
+    public Game(int numPlayers) {
+
+        players = new Player[numPlayers];
+        for (int i = 0; i < numPlayers; i++) {
+            players[i] = new Player(5, 9);
+        }
+//        abilityManagers = new AbilityManager[2];
         players[0] = new Player(5, 9);
         players[1] = new Player(5, 9);
-        prefillPlayerOneBoard();
+//        abilityManagers[0] = new AbilityManager(this, 0);
+//        abilityManagers[1] = new AbilityManager(this, 1);
+//        prefillPlayerOneBoard();
         currentPlayer = 0;
-        dice = new Dice[5];
-        setInitialDice();
+
+//        setInitialDice();
         tileMarker = new TileMarker();
+        dice = new Dice[5];  // Initialize five dice
+
+        initializeDice();  // Properly initialize each dice in the array
     }
 
-    private void setInitialDice() {
-        dice[0] = new Dice(Colour.RED);
-        dice[1] = new Dice(Colour.RED);
-        dice[2] = new Dice(Colour.RED);
-        dice[3] = new Dice(Colour.BLUE);
-        dice[4] = new Dice(Colour.WHITE);
+
+//    private void setInitialDice() {
+//        dice[0] = new Dice(Colour.RED);
+//        dice[1] = new Dice(Colour.RED);
+//        dice[2] = new Dice(Colour.RED);
+//        dice[3] = new Dice(Colour.BLUE);
+//        dice[4] = new Dice(Colour.WHITE);
+//    }
+
+//    private void prefillPlayerOneBoard() {
+//        players[0].placeTile("B3", 0, 0, 1);
+//        players[0].placeTile("G4L", 3, 0, 0);
+//        players[1].placeTile("B3", 0, 0, 1);
+//        players[1].placeTile("G4L", 3, 0, 0);
+////        players[1].printBoard();
+//    }
+
+
+    public boolean placeTile(String tileName, int x, int y, int rotation, boolean[] windows) {
+        return players[currentPlayer].placeTile(tileName, x, y, rotation, windows);
+    }
+    private void initializeDice() {
+        for (int i = 0; i < dice.length; i++) {
+            if (i == dice.length - 1) {
+                dice[i] = new Dice(Colour.WHITE); // Last dice is always white (wildcard)
+            } else {
+                dice[i] = new Dice(); // Other dice are random colors
+            }
+        }
     }
 
-    private void prefillPlayerOneBoard() {
-        players[0].placeTile("B3", 0, 0, 1);
-        players[0].placeTile("G4L", 3, 0, 0);
-        players[1].placeTile("B3", 0, 0, 1);
-        players[1].placeTile("G4L", 3, 0, 0);
-//        players[1].printBoard();
+    // Method to roll all dice and return their colors
+    public Colour[] rollDice() {
+        Colour[] diceColors = new Colour[dice.length];
+        for (int i = 0; i < dice.length; i++) {
+            diceColors[i] = dice[i].roll();  // Roll the dice and get the color
+        }
+        return diceColors;  // Return the new colors after rolling
     }
 
-    public boolean placeTile(String tileName, int x, int y, int rotation) {
-        return players[currentPlayer].placeTile(tileName, x, y, rotation);
-    }
-
+    // Method to get the current dice colors (without rolling)
     public Colour[] getRolledDiceColors() {
         Colour[] colors = new Colour[dice.length];
         for (int i = 0; i < dice.length; i++) {
-            colors[i] = dice[i].getColor();
+            colors[i] = dice[i].getColor();  // Get the color of each dice
         }
         return colors;
     }
@@ -91,4 +123,7 @@ public class Game {
     public char[][] getPlayerBoardState(int playerIndex) {
         return players[playerIndex].getBoardState();
     }
+
+
+
 }

@@ -19,6 +19,12 @@ public class Placement {
 	    windows[i] = true;
     }
 
+
+    // Method to rotate the tile clockwise (by 90 degrees)
+
+
+    // Method to get the current rotation
+
     public String getTileName() {
 	return tileName;
     }

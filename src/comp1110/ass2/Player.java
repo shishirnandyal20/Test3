@@ -35,7 +35,7 @@ public class Player {
         return boardState;
     }
 
-    public boolean placeTile(String tileName, int x, int y, int rotation) {
+    public boolean placeTile(String tileName, int x, int y, int rotation, boolean[] windows) {
         int[][] tileShape = LibraryItem.tiles.get(tileName);
         if (tileShape == null) {
             return false;
@@ -53,31 +53,11 @@ public class Player {
         }
 
         // Check if the tile overlaps with existing tiles
-        boolean isOverlapping = false;
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
             int tileY = y + rotatedShape[1][i];
             if (boardState[tileY][tileX] != '.') {
-                isOverlapping = true;
-                break;
-            }
-        }
-
-        // If overlapping, check if it's a valid replacement
-        if (isOverlapping) {
-            // Check if the new tile completely covers the existing tile
-            for (TilePlacement existingTile : placedTiles.values()) {
-                if (fullyCovers(existingTile, x, y, rotatedShape)) {
-                    // Remove the existing tile
-                    placedTiles.remove(existingTile.getTileName());
-                    // Clear the board state for the existing tile
-                    clearTileFromBoard(existingTile);
-                    isOverlapping = false;
-                    break;
-                }
-            }
-            if (isOverlapping) {
-                return false;
+                return false; // Tile overlaps, cannot place
             }
         }
 
@@ -100,14 +80,13 @@ public class Player {
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
             int tileY = y + rotatedShape[1][i];
-            boardState[tileY][tileX] = 'O';
+            boardState[tileY][tileX] = windows[i] ? 'W' : 'O'; // Use 'W' for windows, 'O' for regular tiles
         }
 
-        TilePlacement placement = new TilePlacement(tileName, x, y, rotation, rotatedShape);
+        TilePlacement placement = new TilePlacement(tileName, x, y, rotation, rotatedShape, windows);
         placedTiles.put(tileName, placement);
         return true;
     }
-
     private boolean fullyCovers(TilePlacement existingTile, int newX, int newY, int[][] newShape) {
         for (int i = 0; i < existingTile.shapeOffsets[0].length; i++) {
             int existingX = existingTile.x + existingTile.shapeOffsets[0][i];
@@ -185,32 +164,61 @@ public class Player {
         return placedTiles;
     }
 
-    public static class TilePlacement {
-        private final String tileName;
-        private final int x;
-        private final int y;
-        private final int rotation;
-        private final int[][] shapeOffsets;
 
-        public TilePlacement(String tileName, int x, int y, int rotation, int[][] shapeOffsets) {
-            this.tileName = tileName;
-            this.x = x;
-            this.y = y;
-            this.rotation = rotation;
-            this.shapeOffsets = shapeOffsets;
-        }
 
-        public boolean occupiesPosition(int posX, int posY) {
-            for (int i = 0; i < shapeOffsets[0].length; i++) {
-                int tileX = x + shapeOffsets[0][i];
-                int tileY = y + shapeOffsets[1][i];
-                if (tileX == posX && tileY == posY) {
-                    return true;
-                }
+        public class TilePlacement {
+            private String tileName;
+            private int x;
+            private int y;
+            private int rotation;
+            private int[][] shapeOffsets;
+            private boolean[] windows;
+
+            public TilePlacement(String tileName, int x, int y, int rotation, int[][] shapeOffsets, boolean[] windows) {
+                this.tileName = tileName;
+                this.x = x;
+                this.y = y;
+                this.rotation = rotation;
+                this.shapeOffsets = shapeOffsets;
+                this.windows = windows;
             }
-            return false;
-        }
 
+            public boolean occupiesPosition(int posX, int posY) {
+                for (int i = 0; i < shapeOffsets[0].length; i++) {
+                    int tileX = x + shapeOffsets[0][i];
+                    int tileY = y + shapeOffsets[1][i];
+                    if (tileX == posX && tileY == posY) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+//        public boolean occupiesPosition(int posX, int posY) {
+//            for (int i = 0; i < shapeOffsets[0].length; i++) {
+//                int tileX = x + shapeOffsets[0][i];
+//                int tileY = y + shapeOffsets[1][i];
+//                if (tileX == posX && tileY == posY) {
+//                    return true;
+//                }
+//            }
+//            return false;
+//        }
+
+            public boolean isWindow(int posX, int posY) {
+                for (int i = 0; i < shapeOffsets[0].length; i++) {
+                    int tileX = x + shapeOffsets[0][i];
+                    int tileY = y + shapeOffsets[1][i];
+                    if (tileX == posX && tileY == posY) {
+                        return windows[i];
+                    }
+                }
+                return false;
+            }
+
+            public boolean[] getWindows() {
+                return windows;
+            }
         // Getters
         public String getTileName() { return tileName; }
         public int getX() { return x; }
