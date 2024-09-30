@@ -29,6 +29,7 @@ public class Placement {
 	return tileName;
     }
 
+
     public int getX() {
 	return x;
     }

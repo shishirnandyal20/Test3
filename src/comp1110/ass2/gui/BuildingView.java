@@ -31,18 +31,18 @@ public class BuildingView extends GridPane {
 
     public BuildingView(int width, int height) {
         super();
-	this.width = width;
-	this.height = height;
+        this.width = width;
+        this.height = height;
         grid = new SquareView[width][height];
-	content = new Square[GameGUI.MAX_N_PLAYERS][width][height];
-	showColCoA = new boolean[GameGUI.MAX_N_PLAYERS][width];
-	showRowCoA = new boolean[GameGUI.MAX_N_PLAYERS][height];
+        content = new Square[GameGUI.MAX_N_PLAYERS][width][height];
+        showColCoA = new boolean[width];
+        showRowCoA = new boolean[height];
         for (int x = 0; x < width; x++)
             for (int y = 0; y < height; y++) {
                 grid[x][y] = new SquareView(SQUARE_SIZE);
                 add(grid[x][y], x, height - y);
-		for (int i = 0; i < GameGUI.MAX_N_PLAYERS; i++)
-		    content[i][x][y] = new Square();
+                for (int i = 0; i < GameGUI.MAX_N_PLAYERS; i++)
+                    content[i][x][y] = new Square();
             }
         topRow = new ImageView[width];
         for (int x = 0; x < width; x++) {
@@ -96,8 +96,8 @@ public class BuildingView extends GridPane {
     }
 
     private Square[][][] content;
-    private boolean[][] showColCoA;
-    private boolean[][] showRowCoA;
+    private boolean[] showColCoA;
+    private boolean[] showRowCoA;
 
     /**
      * Update the view to show the state of a given building.
@@ -105,30 +105,32 @@ public class BuildingView extends GridPane {
     void show(int player) {
         for (int x = 0; x < width; x++) {
             for (int y = 0; y < height; y++) {
-		if (player < 0)
-		    grid[x][y].setState(false, false, Color.WHITE);
-		else {
-		    Square square = content[player][x][y];
-		    grid[x][y].setState(square.isFilled(),
-					square.hasWindow(),
-					square.getFXColor());
-		}
-	    }
+                if (player < 0)
+                    grid[x][y].setState(false, false, Color.WHITE);
+                else {
+                    Square square = content[player][x][y];
+                    grid[x][y].setState(square.isFilled(),
+                            square.hasWindow(),
+                            square.getFXColor());
+                }
+            }
         }
 
+        // Hardcoded: row/col index of coat-of-arms (CoA) (originally
+        // "cRows" {1,3,5}) and cols (1,3)
         for (int x : List.of(1, 3)) {
-            Image image = ((player >= 0) && showColCoA[player][x] ? goldCoA : blackCoA);
+            Image image = (showColCoA[x] ? goldCoA : blackCoA);
             topRow[x].setImage(image);
         }
         for (int y : List.of(1, 3, 5)) {
-            Image image = ((player >= 0) && showRowCoA[player][y] ? goldCoA : blackCoA);
+            Image image = (showRowCoA[y] ? goldCoA : blackCoA);
             rightCol[y].setImage(image);
         }
     }
 
     void show(int player, Placement p, boolean valid) {
         show(player);
-	var mark = new LibraryView.LibraryItem(p);
+        var mark = new LibraryView.LibraryItem(p);
         for (int i = 0; i < mark.getSize(); i++) {
             int x = p.getX() + mark.getX(i);
             int y = p.getY() + mark.getY(i);
@@ -182,17 +184,17 @@ public class BuildingView extends GridPane {
     }
 
     void setSquare(int p, int x, int y, Colour colour, boolean window) {
-	if (colour != Colour.WHITE)
-	    content[p][x][y] = new Square(window, colour);
-	else
-	    content[p][x][y] = new Square();
+        if (colour != Colour.WHITE)
+            content[p][x][y] = new Square(window, colour);
+        else
+            content[p][x][y] = new Square();
     }
 
-    void setRowCoA(int player, int y, boolean highlightOn) {
-	showRowCoA[player][y] = highlightOn;
+    void setRowCoA(int y, boolean highlightOn) {
+        showRowCoA[y] = highlightOn;
     }
 
-    void setColumnCoA(int player, int x, boolean highlightOn) {
-	showColCoA[player][x] = highlightOn;
+    void setColumnCoA(int x, boolean highlightOn) {
+        showColCoA[x] = highlightOn;
     }
 }
