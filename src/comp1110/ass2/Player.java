@@ -10,6 +10,8 @@ public class Player {
     private final Map<String, TilePlacement> placedTiles;
     private final char[][] boardState;
 
+    private boolean blueAbilityActivated;
+
     public Player(int width, int height) {
         this.width = width;
         this.height = height;
@@ -80,11 +82,48 @@ public class Player {
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
             int tileY = y + rotatedShape[1][i];
-            boardState[tileY][tileX] = windows[i] ? 'W' : 'O'; // Use 'W' for windows, 'O' for regular tiles
+            //The original code//boardState[tileY][tileX] = windows[i] ? 'W' : 'O'; // Use 'W' for windows, 'O' for regular tiles
+            // Check if blue ability is active, and place windows (W) in all cases if true
+            if (blueAbilityActivated) {
+                boardState[tileY][tileX] = 'W'; // All tiles will be windows
+            } else {
+                boardState[tileY][tileX] = windows[i] ? 'W' : 'O'; // Use 'W' for windows, 'O' for regular tiles
+            }
+            //The above part is an update
         }
+
+        //reset the blue ability after used
+        blueAbilityActivated = false;
 
         TilePlacement placement = new TilePlacement(tileName, x, y, rotation, rotatedShape, windows);
         placedTiles.put(tileName, placement);
+        return true;
+    }
+
+    public void setBlueAbilityActivated(boolean activated) {
+        this.blueAbilityActivated = activated;
+    }
+
+    //This method is implemented for purple ability
+    public boolean placeSingleSquareTile(int x, int y) {
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            return false; // Out of bounds
+        }
+
+        if (boardState[y][x] != '.') {
+            return false; // Overlapping with existing tile
+        }
+
+        // Place the tile as a window or regular tile based on isWindow
+        if (blueAbilityActivated) {
+            boardState[y][x] = 'W';
+        } else {
+            boardState[y][x] = 'O';
+        }
+
+        //reset the blue ability after used
+        blueAbilityActivated = false;
+
         return true;
     }
     private boolean fullyCovers(TilePlacement existingTile, int newX, int newY, int[][] newShape) {
