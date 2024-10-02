@@ -24,35 +24,68 @@ public class GameTemplate extends Application {
 
 
 		// Callback for re-rolling dice
+/**
+ * Sets the action to be taken when the game starts.
+ *
+ * @param np   the number of players (should be between 1 and 4)
+ * @param isAI a boolean indicating if the game involves AI players
+ */
 		gui.setOnStartGame((np, isAI) -> {
+			// Validate the number of players
+			if (np < 1 || np > 4) { // Assuming a maximum of 4 players
+				gui.setMessage("Invalid number of players. Please select between 1 and 4.");
+				return; // Exit the setup if the number of players is invalid
+			}
+
+			// Initialize the game with the number of players
 			game = new Game(np);
-			gui.setGame(game);// Initialize the game with the number of players
+			gui.setGame(game);
 			gui.setMessage("Start new game with " + np + " players");
-//			gui.setGame(game);
-			gui.setAvailableTiles(List.of("R2", "R3", "R4", "R5", "B2", "B3", "B4L", "B4R", "B5", "P2", "P3", "P4", "P5", "G2", "G3", "G4L", "G4R", "G5", "Y2", "Y3", "Y4L", "Y4R", "Y5", "S1X", "S1O"));
+
+			// Set available tiles for the game
+			gui.setAvailableTiles(List.of("R2", "R3", "R4", "R5", "B2", "B3", "B4L", "B4R",
+					"B5", "P2", "P3", "P4", "P5", "G2", "G3", "G4L",
+					"G4R", "G5", "Y2", "Y3", "Y4L", "Y4R", "Y5", "S1X", "S1O"));
+
 			// Initialize the GUI with the current dice colors
-			gui.setAvailableDice(Arrays.stream(game.getRolledDiceColors()).map(Colour::toString).collect(Collectors.toList()));
+			gui.setAvailableDice(Arrays.stream(game.getRolledDiceColors())
+					.map(Colour::toString)
+					.collect(Collectors.toList()));
+
+			// Set available actions for the player
 			gui.setAvailableActions(List.of("Reroll", "Give up"));
 		});
+
 		// Callback for confirming tile placement
+		/**
+		 * Handles the event when a tile is placed on the game board. This method updates the game state
+		 * and GUI by displaying a message, updating the building view for the current player,
+		 * switching to the next player, and checking if the game should end based on the placed tile.
+		 *
+		 * @author Vrushabh Dhoke
+		 */
 		gui.setOnTilePlaced((p) -> {
+			// Display a message indicating which tile has been placed
 			gui.setMessage("Tile placed: " + p);
 
-			// Get the current player
+			// Get the current player's index
 			int currentPlayer = game.getCurrentPlayer();
 
 			// Update the building view for the current player
 			gui.updateBuildingView(currentPlayer, p);
 
-			// Move to the next player
+			// Move to the next player in the game
 			game.nextPlayer();
 
-			// Update the GUI to show the next player's state
+			// Update the GUI to reflect the next player's state
 			gui.showState();
 
-			if (p.getTileName().equals("R5"))
-				gui.endGame(new int[4]);
+			// End the game if the placed tile is "R5"
+			if (p.getTileName().equals("R5")) {
+				gui.endGame(new int[4]); // End the game with a final result array
+			}
 		});
+
 
 		gui.setOnDiceSelectionChanged((i) -> {
 			gui.setMessage("dice selection: " + gui.getSelectedDice());
@@ -62,13 +95,26 @@ public class GameTemplate extends Application {
 			gui.setMessage("track selection: " + gui.getSelectedTracks());
 		});
 
+		/**
+		 * Handles game actions triggered by the GUI. Specifically, it listens for the "Reroll" action,
+		 * and if the game is active, it rolls the dice and updates the available dice and message in the GUI.
+		 *
+		 * @author Vrushabh Dhoke
+		 */
 		gui.setOnGameAction((action) -> {
+			// Check if the game is active and the action is "Reroll"
 			if (game != null && action.equals("Reroll")) {
+				// Roll the dice and get the result
 				Colour[] rolledDice = game.rollDice();
+
+				// Update the GUI with the newly rolled dice
 				gui.setAvailableDice(Arrays.stream(rolledDice).map(Colour::toString).collect(Collectors.toList()));
+
+				// Set a message in the GUI displaying the re-rolled dice
 				gui.setMessage("Dice re-rolled: " + Arrays.toString(rolledDice));
 			}
 		});
+
 
 		gui.setOnConfirm((s) -> {
 //			if (game != null) {

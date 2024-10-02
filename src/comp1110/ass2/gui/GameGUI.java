@@ -182,27 +182,44 @@ public class GameGUI extends BorderPane {
 
         b_confirm = new Button("Confirm (Player " + (getCurrentPlayerIndex() + 1) + ")");
         controls.add(b_confirm, 0, 1);
+        /**
+         * Handles the action for the confirm button when clicked. This method checks if a tile candidate
+         * is available, retrieves its properties, and attempts to place the tile in the game. If the tile
+         * is placed successfully, it updates the game state, switches the player, and updates the
+         * building view accordingly. If the tile cannot be placed or selected, appropriate messages are displayed.
+         *
+         * @author Vrushabh Dhoke
+         */
         b_confirm.setOnAction((e) -> {
             if (candidate != null) {
+                // Retrieve properties of the selected tile candidate
                 String tileName = candidate.getTileName();
                 int x = candidate.getX();
                 int y = candidate.getY();
                 int rotation = candidate.getRotation();
                 int size = getTileSize(tileName);
                 boolean[] windows = new boolean[size];
+
+                // Get window configuration of the tile
                 for (int i = 0; i < size; i++) {
                     windows[i] = candidate.getWindow(i);
                 }
 
+                // Check if the tile can be selected and placed on the game board
                 if (game.canSelectTile(tileName)) {
                     if (game.placeTile(tileName, x, y, rotation, windows)) {
                         setMessage("Tile " + tileName + " placed successfully at (" + x + ", " + y + ")");
-                        if (onTilePlaced != null)
-                            onTilePlaced.accept(candidate);
 
+                        // Notify that the tile has been placed
+                        if (onTilePlaced != null) {
+                            onTilePlaced.accept(candidate);
+                        }
+
+                        // Get the current player and update the view
                         int currentPlayer = player_selector.getSelectionModel().getSelectedIndex();
                         building_view.show(currentPlayer); // Update the current player's building view
 
+                        // Clear the current candidate and deselect the library view
                         candidate = null;
                         library_view.clearSelection();
 
@@ -213,17 +230,21 @@ public class GameGUI extends BorderPane {
                         // Update the building view for the new player
                         building_view.show(nextPlayer);
 
-                        // Disable tile selection for the current player
-//                        library_view.setDisable(true);
+                        // Disable tile selection for the current player (optional)
+//                library_view.setDisable(true);
 
+                        // Display the updated game state
                         showState();
                     } else {
+                        // Handle failure to place the tile
                         setMessage("Failed to place tile " + tileName + " at (" + x + ", " + y + ")");
                     }
                 } else {
+                    // Handle case when tile cannot be selected
                     setMessage("Cannot select tile " + tileName);
                 }
             } else if (onConfirm != null) {
+                // If no tile is selected, trigger confirm action with button text
                 onConfirm.accept(b_confirm.getText());
             }
         });
@@ -268,18 +289,37 @@ public class GameGUI extends BorderPane {
         b_pass.setText("Pass (Player " + (i + 1) + ")");
     }
 
+    /**
+     * Retrieves the index of the currently selected player from the player selector.
+     *
+     * @return The index of the currently selected player.
+     *
+     * @author Vrushabh Dhoke
+     */
     private int getCurrentPlayerIndex() {
         return player_selector.getSelectionModel().getSelectedIndex();
     }
+
+    /**
+     * Determines the size of a tile based on its name.
+     * The size is defined as follows:
+     * - If the tile name starts with 'S', it is considered a special tile of size 1.
+     * - Otherwise, the size is inferred from the second character of the tile name.
+     *
+     * @param tileName The name of the tile for which to determine the size.
+     * @return The size of the tile, represented as an integer.
+     *
+     * @author Vrushabh Dhoke
+     */
     private int getTileSize(String tileName) {
         // Implement logic to determine the size of the tile based on its name
-        // For example:
         if (tileName.startsWith("S")) {
             return 1; // Special tiles are size 1
         } else {
             return Character.getNumericValue(tileName.charAt(1)); // Assumes the second character is the size
         }
     }
+
     private void makeMainLayout() {
         current_player_view = new Label("                 ");
         current_player_view.setFont(Font.font(24));
@@ -676,6 +716,8 @@ public class GameGUI extends BorderPane {
      * current label of the button.
      */
     public void setOnConfirm(Consumer<String> handler) {
+
+
         onConfirm = handler;
     }
 
@@ -715,33 +757,64 @@ public class GameGUI extends BorderPane {
     public void setOnColourChange(Consumer<String> handler) {
         onColourChange = handler;
     }
+    /**
+     * Updates the building view for a specific player based on the given tile placement.
+     * This method positions the tiles in the building view according to the placement
+     * details and refreshes the display to reflect the changes.
+     *
+     * @param playerIndex The index of the player whose building view is being updated.
+     * @param placement   The {@code Placement} object containing details about the tile's name,
+     *                    position, and window states.
+     *
+     * @author Vrushabh Dhoke
+     */
     public void updateBuildingView(int playerIndex, Placement placement) {
+        // Retrieve details about the tile being placed
         String tileName = placement.getTileName();
         int x = placement.getX();
         int y = placement.getY();
-        Colour colour = getTileColour(tileName);
+        Colour colour = getTileColour(tileName); // Get the color corresponding to the tile name
 
+        // Create a LibraryItem object based on the placement details
         LibraryView.LibraryItem item = new LibraryView.LibraryItem(placement);
+
+        // Set the squares in the building view for the specified tile placement
         for (int i = 0; i < item.getSize(); i++) {
             int tileX = x + item.getX(i);
             int tileY = y + item.getY(i);
-            boolean window = placement.getWindow(i);
+            boolean window = placement.getWindow(i); // Get the window state for the current tile
             building_view.setSquare(playerIndex, tileX, tileY, colour, window);
         }
 
-        // Refresh the display
+        // Refresh the display to show the updated building view
         building_view.show(playerIndex);
     }
 
+
+    /**
+     * Retrieves the corresponding {@code Colour} based on the first character of the given tile name.
+     * This method maps tile initials to their respective colors, returning a default color if the initial
+     * character is not recognized.
+     *
+     * @param tileName The name of the tile from which to extract the color.
+     * @return The corresponding {@code Colour} for the given tile name's initial character,
+     *         or {@code Colour.WHITE} if the character is not recognized.
+     *
+     * @author Vrushabh Dhoke
+     */
     private Colour getTileColour(String tileName) {
+        // Get the first character of the tile name to determine the color
         char colourChar = tileName.charAt(0);
+
+        // Map the character to the corresponding color
         switch (colourChar) {
-            case 'R': return Colour.RED;
-            case 'B': return Colour.BLUE;
-            case 'G': return Colour.GREEN;
-            case 'Y': return Colour.YELLOW;
-            case 'P': return Colour.PURPLE;
-            default: return Colour.WHITE;
+            case 'R': return Colour.RED;     // 'R' corresponds to red
+            case 'B': return Colour.BLUE;    // 'B' corresponds to blue
+            case 'G': return Colour.GREEN;   // 'G' corresponds to green
+            case 'Y': return Colour.YELLOW;  // 'Y' corresponds to yellow
+            case 'P': return Colour.PURPLE;  // 'P' corresponds to purple
+            default: return Colour.WHITE;     // Return white for unrecognized initials
         }
     }
+
 }
