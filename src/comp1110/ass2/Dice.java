@@ -37,6 +37,13 @@ public class Dice {
         return color;
     }
 
+    //Set color
+
+
+    public void setColor(Colour color) {
+        this.color = color;
+    }
+
     @Override
     public String toString() {
         return "Dice shows: " + color.toString();
