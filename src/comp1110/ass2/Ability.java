@@ -1,6 +1,5 @@
 package comp1110.ass2;
 
-
 public class Ability {
     public enum AbilityType {
         EXTRA_CARD,

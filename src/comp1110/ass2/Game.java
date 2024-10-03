@@ -7,7 +7,7 @@ import comp1110.ass2.gui.LibraryView.LibraryItem;
 
 public class Game {
     protected final Player[] players;
-//    protected final AbilityManager[] abilityManagers;
+    //    protected final AbilityManager[] abilityManagers;
     private int currentPlayer;
     private final Dice[] dice;
     private final TileMarker tileMarker;

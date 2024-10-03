@@ -166,33 +166,33 @@ public class Player {
 
 
 
-        public class TilePlacement {
-            private String tileName;
-            private int x;
-            private int y;
-            private int rotation;
-            private int[][] shapeOffsets;
-            private boolean[] windows;
+    public class TilePlacement {
+        private String tileName;
+        private int x;
+        private int y;
+        private int rotation;
+        private int[][] shapeOffsets;
+        private boolean[] windows;
 
-            public TilePlacement(String tileName, int x, int y, int rotation, int[][] shapeOffsets, boolean[] windows) {
-                this.tileName = tileName;
-                this.x = x;
-                this.y = y;
-                this.rotation = rotation;
-                this.shapeOffsets = shapeOffsets;
-                this.windows = windows;
-            }
+        public TilePlacement(String tileName, int x, int y, int rotation, int[][] shapeOffsets, boolean[] windows) {
+            this.tileName = tileName;
+            this.x = x;
+            this.y = y;
+            this.rotation = rotation;
+            this.shapeOffsets = shapeOffsets;
+            this.windows = windows;
+        }
 
-            public boolean occupiesPosition(int posX, int posY) {
-                for (int i = 0; i < shapeOffsets[0].length; i++) {
-                    int tileX = x + shapeOffsets[0][i];
-                    int tileY = y + shapeOffsets[1][i];
-                    if (tileX == posX && tileY == posY) {
-                        return true;
-                    }
+        public boolean occupiesPosition(int posX, int posY) {
+            for (int i = 0; i < shapeOffsets[0].length; i++) {
+                int tileX = x + shapeOffsets[0][i];
+                int tileY = y + shapeOffsets[1][i];
+                if (tileX == posX && tileY == posY) {
+                    return true;
                 }
-                return false;
             }
+            return false;
+        }
 
 //        public boolean occupiesPosition(int posX, int posY) {
 //            for (int i = 0; i < shapeOffsets[0].length; i++) {
@@ -205,20 +205,20 @@ public class Player {
 //            return false;
 //        }
 
-            public boolean isWindow(int posX, int posY) {
-                for (int i = 0; i < shapeOffsets[0].length; i++) {
-                    int tileX = x + shapeOffsets[0][i];
-                    int tileY = y + shapeOffsets[1][i];
-                    if (tileX == posX && tileY == posY) {
-                        return windows[i];
-                    }
+        public boolean isWindow(int posX, int posY) {
+            for (int i = 0; i < shapeOffsets[0].length; i++) {
+                int tileX = x + shapeOffsets[0][i];
+                int tileY = y + shapeOffsets[1][i];
+                if (tileX == posX && tileY == posY) {
+                    return windows[i];
                 }
-                return false;
             }
+            return false;
+        }
 
-            public boolean[] getWindows() {
-                return windows;
-            }
+        public boolean[] getWindows() {
+            return windows;
+        }
         // Getters
         public String getTileName() { return tileName; }
         public int getX() { return x; }
