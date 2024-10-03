@@ -4,26 +4,14 @@ import java.util.HashMap;
 import java.util.Map;
 import comp1110.ass2.gui.LibraryView.LibraryItem;
 
-/**
- * Represents a player in the game, managing a board and the tiles placed by the player.
- *
- * The player has a board of a specified width and height, where tiles can be placed.
- * The class provides methods to place tiles, print the board state, and handle tile rotations.
- *
- * Author: Vrushabh Dhoke
- */
 public class Player {
-    private final int width;  // Width of the board
-    private final int height; // Height of the board
-    private final Map<String, TilePlacement> placedTiles; // Map to track placed tiles
-    private final char[][] boardState; // 2D array representing the board
+    private final int width;
+    private final int height;
+    private final Map<String, TilePlacement> placedTiles;
+    private final char[][] boardState;
 
-    /**
-     * Constructs a Player with a specified board size and initializes the board state.
-     *
-     * @param width The width of the board.
-     * @param height The height of the board.
-     */
+    private boolean blueAbilityActivated;
+
     public Player(int width, int height) {
         this.width = width;
         this.height = height;
@@ -31,57 +19,38 @@ public class Player {
         this.boardState = new char[height][width];
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                boardState[y][x] = '.'; // Initialize board state with empty tiles
+                boardState[y][x] = '.';
             }
         }
     }
 
-    /**
-     * Prints the current state of the board to the console.
-     */
     public void printBoard() {
         for (int y = height - 1; y >= 0; y--) {
             for (int x = 0; x < width; x++) {
-                System.out.print(boardState[y][x] + " "); // Print each tile
+                System.out.print(boardState[y][x] + " ");
             }
             System.out.println();
         }
     }
 
-    /**
-     * Returns the current board state.
-     *
-     * @return A 2D array representing the board state.
-     */
     public char[][] getBoardState() {
         return boardState;
     }
 
-    /**
-     * Places a tile on the board at a specified position and rotation.
-     *
-     * @param tileName The name of the tile to place.
-     * @param x The x-coordinate to place the tile.
-     * @param y The y-coordinate to place the tile.
-     * @param rotation The rotation of the tile (0-3).
-     * @param windows An array indicating whether each tile position is a window.
-     * @return True if the tile was successfully placed, false otherwise.
-     */
     public boolean placeTile(String tileName, int x, int y, int rotation, boolean[] windows) {
-        int[][] tileShape = LibraryItem.tiles.get(tileName); // Retrieve the tile shape from the library
+        int[][] tileShape = LibraryItem.tiles.get(tileName);
         if (tileShape == null) {
-            return false; // Invalid tile name
+            return false;
         }
 
-
-        int[][] rotatedShape = rotateTileShape(tileShape, rotation); // Rotate the tile shape
+        int[][] rotatedShape = rotateTileShape(tileShape, rotation);
 
         // Check if the tile is within bounds
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
             int tileY = y + rotatedShape[1][i];
             if (tileX < 0 || tileX >= width || tileY < 0 || tileY >= height) {
-                return false; // Tile is out of bounds
+                return false;
             }
         }
 
@@ -101,35 +70,62 @@ public class Player {
             int tileY = y + rotatedShape[1][i];
             if (tileY == 0 || (tileY > 0 && boardState[tileY - 1][tileX] != '.')) {
                 hasTileBelow = true;
-                break; // At least one tile is below
+                break;
             }
         }
 
         if (!hasTileBelow) {
-            return false; // The tile is in the air, cannot place
+            return false; // The tile is in the air, so we can't place it
         }
 
         // Place the new tile
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
             int tileY = y + rotatedShape[1][i];
-            boardState[tileY][tileX] = windows[i] ? 'W' : 'O'; // Use 'W' for windows, 'O' for regular tiles
+            //The original code//boardState[tileY][tileX] = windows[i] ? 'W' : 'O'; // Use 'W' for windows, 'O' for regular tiles
+            // Check if blue ability is active, and place windows (W) in all cases if true
+            if (blueAbilityActivated) {
+                boardState[tileY][tileX] = 'W'; // All tiles will be windows
+            } else {
+                boardState[tileY][tileX] = windows[i] ? 'W' : 'O'; // Use 'W' for windows, 'O' for regular tiles
+            }
+            //The above part is an update
         }
 
+        //reset the blue ability after used
+        blueAbilityActivated = false;
+
         TilePlacement placement = new TilePlacement(tileName, x, y, rotation, rotatedShape, windows);
-        placedTiles.put(tileName, placement); // Store the placed tile
+        placedTiles.put(tileName, placement);
         return true;
     }
 
-    /**
-     * Checks if a new tile placement fully covers an existing tile.
-     *
-     * @param existingTile The existing tile placement.
-     * @param newX The x-coordinate of the new tile.
-     * @param newY The y-coordinate of the new tile.
-     * @param newShape The shape offsets of the new tile.
-     * @return True if the new tile fully covers the existing tile, false otherwise.
-     */
+    public void setBlueAbilityActivated(boolean activated) {
+        this.blueAbilityActivated = activated;
+    }
+
+    //This method is implemented for purple ability
+    public boolean placeSingleSquareTile(int x, int y) {
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            return false; // Out of bounds
+        }
+
+        if (boardState[y][x] != '.') {
+            return false; // Overlapping with existing tile
+        }
+
+        // Place the tile as a window or regular tile based on isWindow
+        if (blueAbilityActivated) {
+            boardState[y][x] = 'W';
+        } else {
+            boardState[y][x] = 'O';
+        }
+
+        //reset the blue ability after used
+        blueAbilityActivated = false;
+
+        return true;
+    }
     private boolean fullyCovers(TilePlacement existingTile, int newX, int newY, int[][] newShape) {
         for (int i = 0; i < existingTile.shapeOffsets[0].length; i++) {
             int existingX = existingTile.x + existingTile.shapeOffsets[0][i];
@@ -144,32 +140,20 @@ public class Player {
                 }
             }
             if (!covered) {
-                return false; // Not fully covered
+                return false;
             }
         }
         return true;
     }
 
-    /**
-     * Clears a tile from the board.
-     *
-     * @param tile The tile placement to clear from the board.
-     */
     private void clearTileFromBoard(TilePlacement tile) {
         for (int i = 0; i < tile.shapeOffsets[0].length; i++) {
             int tileX = tile.x + tile.shapeOffsets[0][i];
             int tileY = tile.y + tile.shapeOffsets[1][i];
-            boardState[tileY][tileX] = '.'; // Reset the tile to empty
+            boardState[tileY][tileX] = '.';
         }
     }
 
-    /**
-     * Rotates a tile shape by a given amount.
-     *
-     * @param shape The original tile shape offsets.
-     * @param rotation The amount to rotate (0-3).
-     * @return A new 2D array containing the rotated shape offsets.
-     */
     public int[][] rotateTileShape(int[][] shape, int rotation) {
         int[] xOffsets = shape[0];
         int[] yOffsets = shape[1];
@@ -198,21 +182,15 @@ public class Player {
                     break;
             }
         }
-        int minX = findMin(newXOffsets); // Normalize offsets
+        int minX = findMin(newXOffsets);
         int minY = findMin(newYOffsets);
         for (int i = 0; i < length; i++) {
             newXOffsets[i] -= minX;
             newYOffsets[i] -= minY;
         }
-        return new int[][]{newXOffsets, newYOffsets}; // Return the rotated offsets
+        return new int[][]{newXOffsets, newYOffsets};
     }
 
-    /**
-     * Finds the minimum value in an array.
-     *
-     * @param array The array to search.
-     * @return The minimum value found in the array.
-     */
     public int findMin(int[] array) {
         int min = array[0];
         for (int val : array) {
@@ -221,43 +199,70 @@ public class Player {
         return min;
     }
 
-    /**
-     * Returns the map of placed tiles.
-     *
-     * @return A map containing the placed tiles and their placements.
-     */
     public Map<String, TilePlacement> getPlacedTiles() {
         return placedTiles;
     }
 
-    /**
-     * Represents the placement of a tile on the board.
-     */
-    public static class TilePlacement {
-        public final String tileName; // Name of the tile
-        public final int x; // X-coordinate of the tile
-        public final int y; // Y-coordinate of the tile
-        public final int rotation; // Rotation of the tile
-        public final int[][] shapeOffsets; // Shape offsets of the tile
-        public final boolean[] windows; // Indicate if each position is a window
 
-        /**
-         * Constructs a TilePlacement with the specified attributes.
-         *
-         * @param tileName The name of the tile.
-         * @param x The x-coordinate of the tile.
-         * @param y The y-coordinate of the tile.
-         * @param rotation The rotation of the tile.
-         * @param shapeOffsets The shape offsets of the tile.
-         * @param windows An array indicating if each position is a window.
-         */
-        public TilePlacement(String tileName, int x, int y, int rotation, int[][] shapeOffsets, boolean[] windows) {
-            this.tileName = tileName;
-            this.x = x;
-            this.y = y;
-            this.rotation = rotation;
-            this.shapeOffsets = shapeOffsets;
-            this.windows = windows;
-        }
+
+        public class TilePlacement {
+            private String tileName;
+            private int x;
+            private int y;
+            private int rotation;
+            private int[][] shapeOffsets;
+            private boolean[] windows;
+
+            public TilePlacement(String tileName, int x, int y, int rotation, int[][] shapeOffsets, boolean[] windows) {
+                this.tileName = tileName;
+                this.x = x;
+                this.y = y;
+                this.rotation = rotation;
+                this.shapeOffsets = shapeOffsets;
+                this.windows = windows;
+            }
+
+            public boolean occupiesPosition(int posX, int posY) {
+                for (int i = 0; i < shapeOffsets[0].length; i++) {
+                    int tileX = x + shapeOffsets[0][i];
+                    int tileY = y + shapeOffsets[1][i];
+                    if (tileX == posX && tileY == posY) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+//        public boolean occupiesPosition(int posX, int posY) {
+//            for (int i = 0; i < shapeOffsets[0].length; i++) {
+//                int tileX = x + shapeOffsets[0][i];
+//                int tileY = y + shapeOffsets[1][i];
+//                if (tileX == posX && tileY == posY) {
+//                    return true;
+//                }
+//            }
+//            return false;
+//        }
+
+            public boolean isWindow(int posX, int posY) {
+                for (int i = 0; i < shapeOffsets[0].length; i++) {
+                    int tileX = x + shapeOffsets[0][i];
+                    int tileY = y + shapeOffsets[1][i];
+                    if (tileX == posX && tileY == posY) {
+                        return windows[i];
+                    }
+                }
+                return false;
+            }
+
+            public boolean[] getWindows() {
+                return windows;
+            }
+        // Getters
+        public String getTileName() { return tileName; }
+        public int getX() { return x; }
+        public int getY() { return y; }
+        public int getRotation() { return rotation; }
+        public int[][] getShapeOffsets() { return shapeOffsets; }
     }
 }
