@@ -39,6 +39,7 @@ public class GameTemplate extends Application {
 
 			// Initialize the game with the number of players
 			game = new Game(np);
+			gui.showState();
 			gui.setGame(game);
 			gui.setMessage("Start new game with " + np + " players");
 
@@ -70,15 +71,23 @@ public class GameTemplate extends Application {
 
 			// Get the current player's index
 			int currentPlayer = game.getCurrentPlayer();
-
+			int currentPlayerScore = game.getPlayerScore(currentPlayer);
+			gui.setScore(currentPlayer, currentPlayerScore);
 			// Update the building view for the current player
 			gui.updateBuildingView(currentPlayer, p);
+			int currentPlayerIndex = game.getCurrentPlayer();  // Get current player from game logic
+
+
+
 
 			// Move to the next player in the game
 			game.nextPlayer();
 
 			// Update the GUI to reflect the next player's state
 			gui.showState();
+			int nextPlayer = game.getCurrentPlayer();
+
+
 
 			// End the game if the placed tile is "R5"
 			if (p.getTileName().equals("R5")) {
@@ -104,14 +113,25 @@ public class GameTemplate extends Application {
 		gui.setOnGameAction((action) -> {
 			// Check if the game is active and the action is "Reroll"
 			if (game != null && action.equals("Reroll")) {
-				// Roll the dice and get the result
-				Colour[] rolledDice = game.rollDice();
+				// Check if the current player has rerolls left
+				if (game.canReroll()) {
+					// Roll the dice and get the result
+					Colour[] rolledDice = game.rollDice();
 
-				// Update the GUI with the newly rolled dice
-				gui.setAvailableDice(Arrays.stream(rolledDice).map(Colour::toString).collect(Collectors.toList()));
+					// Update the GUI with the newly rolled dice
+					gui.setAvailableDice(Arrays.stream(rolledDice)
+							.map(Colour::toString)
+							.collect(Collectors.toList()));
 
-				// Set a message in the GUI displaying the re-rolled dice
-				gui.setMessage("Dice re-rolled: " + Arrays.toString(rolledDice));
+					// Set a message in the GUI displaying the re-rolled dice
+					gui.setMessage("Dice re-rolled: " + Arrays.toString(rolledDice));
+
+					// Increment the reroll counter for the current player
+					game.incrementRerollCounter();
+				} else {
+					// If the player has already rerolled twice, show a message
+					gui.setMessage("No more rerolls allowed. You've used your two chances.");
+				}
 			}
 		});
 
@@ -161,5 +181,11 @@ public class GameTemplate extends Application {
 		stage.setTitle("Copenhagen Roll & Write");
 		stage.show();
 	}
+
+
+
+
+
+
 
 }

@@ -1,16 +1,24 @@
 package comp1110.ass2;
 
 import comp1110.ass2.gui.Colour;
-
 import java.util.Map;
 import comp1110.ass2.gui.LibraryView.LibraryItem;
 
+/**
+ * This class manages the game logic, including players, dice, tile placement, and turns.
+ * Author: Vrushabh Dhoke
+ */
 public class Game {
     protected final Player[] players;
-//    protected final AbilityManager[] abilityManagers;
+    //    protected final AbilityManager[] abilityManagers;
     private int currentPlayer;
     private final Dice[] dice;
+    private int[] rerollCounters;  // Array to track rerolls for each player
+    private static final int MAX_REROLLS = 2;  // Maximum rerolls allowed per player
     private final TileMarker tileMarker;
+    private int[] scoresheet;  // Array to store the scores for each player
+    private boolean[] playersUsedDice;
+    int np;  // Number of players
 
     /**
      * Constructs a new {@code Game} instance with the specified number of players.
@@ -18,16 +26,25 @@ public class Game {
      * the current player, the tile marker, and the dice.
      *
      * @param numPlayers The number of players participating in the game. Must be at least 2.
-     *
      * @author Vrushabh Dhoke
      */
     public Game(int numPlayers) {
+        this.np = numPlayers;
+        rerollCounters = new int[numPlayers];
         // Initialize the player array with the specified number of players
         players = new Player[numPlayers];
+        scoresheet = new int[numPlayers];  // Initialize scoresheet to track scores for each player
 
         // Create player instances with initial parameters
         for (int i = 0; i < numPlayers; i++) {
             players[i] = new Player(5, 9);
+            rerollCounters[i] = 0;  // Start with 0 rerolls for each player
+        }
+        playersUsedDice = new boolean[numPlayers];  // Initialize to false for all players
+        for (int i = 0; i < numPlayers; i++) {
+            players[i] = new Player(5, 9);
+            playersUsedDice[i] = false;
+            scoresheet[i] = 0;  // No player has used dice yet
         }
 
         // Set the current player to the first player
@@ -41,23 +58,28 @@ public class Game {
         initializeDice();  // Properly initialize each die in the array
     }
 
+    /**
+     * Marks that a player has used their dice in the current round.
+     *
+     * @param playerIndex The index of the player who has used their dice.
+     * @author Vrushabh Dhoke
+     */
+    private void markPlayerDiceUsed(int playerIndex) {
+        playersUsedDice[playerIndex] = true;
+    }
 
-//    private void setInitialDice() {
-//        dice[0] = new Dice(Colour.RED);
-//        dice[1] = new Dice(Colour.RED);
-//        dice[2] = new Dice(Colour.RED);
-//        dice[3] = new Dice(Colour.BLUE);
-//        dice[4] = new Dice(Colour.WHITE);
-//    }
-
-//    private void prefillPlayerOneBoard() {
-//        players[0].placeTile("B3", 0, 0, 1);
-//        players[0].placeTile("G4L", 3, 0, 0);
-//        players[1].placeTile("B3", 0, 0, 1);
-//        players[1].placeTile("G4L", 3, 0, 0);
-////        players[1].printBoard();
-//    }
-
+    /**
+     * Checks if all players have used their dice in the current round.
+     *
+     * @return {@code true} if all players have used their dice, {@code false} otherwise.
+     * @author Vrushabh Dhoke
+     */
+    private boolean haveAllPlayersUsedDice() {
+        for (boolean used : playersUsedDice) {
+            if (!used) return false;
+        }
+        return true;
+    }
 
     /**
      * Attempts to place a tile for the current player at the specified position, with the given rotation and window configuration.
@@ -69,11 +91,20 @@ public class Game {
      * @param rotation The rotation of the tile (in degrees or another defined unit).
      * @param windows A boolean array representing the configuration of windows on the tile.
      * @return true if the tile was placed successfully, false otherwise.
-     *
      * @author Vrushabh Dhoke
      */
     public boolean placeTile(String tileName, int x, int y, int rotation, boolean[] windows) {
-        return players[currentPlayer].placeTile(tileName, x, y, rotation, windows);
+        boolean success = players[currentPlayer].placeTile(tileName, x, y, rotation, windows);
+
+        if (success) {
+            // Print the current player's board if the tile was placed successfully
+            System.out.println("Player " + (currentPlayer + 1) + "'s Board:");
+            players[currentPlayer].printBoard();
+        } else {
+            System.out.println("Failed to place tile for Player " + (currentPlayer + 1));
+        }
+
+        return success;
     }
 
     /**
@@ -84,25 +115,17 @@ public class Game {
      * @author Vrushabh Dhoke
      */
     private void initializeDice() {
-        // Loop through each die in the dice array
+        // Loop through each die in the dice array and set to white
         for (int i = 0; i < dice.length; i++) {
-            if (i == dice.length - 1) {
-                // The last dice is always white, serving as a wildcard
-                dice[i] = new Dice(Colour.WHITE);
-            } else {
-                // Other dice are assigned random colors
-                dice[i] = new Dice();
-            }
+            dice[i] = new Dice(Colour.WHITE);  // All dice set to white (wildcard)
         }
     }
 
-    // Method to roll all dice and return their colors
     /**
      * Rolls all the dice and returns an array of the resulting colors. Each die is rolled
      * individually, and the color obtained from the roll is stored in the returned array.
      *
      * @return An array of {@code Colour} representing the colors of the dice after rolling.
-     *
      * @author Vrushabh Dhoke
      */
     public Colour[] rollDice() {
@@ -122,7 +145,6 @@ public class Game {
      * This method returns the color each die currently shows.
      *
      * @return An array of {@code Colour} representing the current colors of the dice.
-     *
      * @author Vrushabh Dhoke
      */
     public Colour[] getRolledDiceColors() {
@@ -137,6 +159,16 @@ public class Game {
         return colors;
     }
 
+    /**
+     * Retrieves the score of a specified player.
+     *
+     * @param playerIndex The index of the player.
+     * @return The player's current score.
+     * @author Vrushabh Dhoke
+     */
+    public int getPlayerScore(int playerIndex) {
+        return players[playerIndex].getScore();
+    }
 
     /**
      * Determines if the player can select a tile based on the current dice colors.
@@ -145,7 +177,6 @@ public class Game {
      *
      * @param tileName The name of the tile to check for selection eligibility.
      * @return {@code true} if the tile can be selected based on the available dice, {@code false} otherwise.
-     *
      * @author Vrushabh Dhoke
      */
     public boolean canSelectTile(String tileName) {
@@ -172,14 +203,12 @@ public class Game {
         return (colorCount + wildcardCount) >= requiredSize;
     }
 
-
     /**
      * Retrieves the corresponding {@code Colour} based on the initial character of the tile name.
      * This method maps tile initials to their respective colors.
      *
      * @param tileInitial The initial character of the tile name (e.g., 'R' for red).
      * @return The corresponding {@code Colour} for the given tile initial, or {@code null} if the initial is not recognized.
-     *
      * @author Vrushabh Dhoke
      */
     private Colour getTileColour(char tileInitial) {
@@ -194,23 +223,79 @@ public class Game {
         }
     }
 
-
-    public Map<String, Player.TilePlacement> getPlayerBoard(int playerIndex) {
-        return players[playerIndex].getPlacedTiles();
+    /**
+     * Retrieves the player's placed tiles.
+     *
+     * @param playerIndex The index of the player.
+     * @return A map of the player's placed tiles.
+     * @author Vrushabh Dhoke
+     */
+    public Map<String, TilePlacement> getPlayerBoard(int playerIndex) {
+        return players[playerIndex].placedTiles;
     }
 
+    /**
+     * Advances the turn to the next player.
+     * @author Vrushabh Dhoke
+     */
     public void nextPlayer() {
-        currentPlayer = (currentPlayer + 1) % 2;
+        currentPlayer = (currentPlayer + 1) % np;
     }
 
+    /**
+     * Retrieves the index of the current player.
+     *
+     * @return The index of the current player.
+     * @author Vrushabh Dhoke
+     */
     public int getCurrentPlayer() {
         return currentPlayer;
     }
 
+    /**
+     * Retrieves the current board state for a specified player.
+     *
+     * @param playerIndex The index of the player.
+     * @return A 2D array representing the player's board state.
+     * @author Vrushabh Dhoke
+     */
     public char[][] getPlayerBoardState(int playerIndex) {
         return players[playerIndex].getBoardState();
     }
 
+    /**
+     * Retrieves the total number of players in the game.
+     *
+     * @return The total number of players.
+     * @author Vrushabh Dhoke
+     */
+    public int getNumPlayers() {
+        return players.length;  // Assuming 'players' is an array or list that holds the players
+    }
 
+    /**
+     * Checks if the current player can reroll the dice.
+     *
+     * @return {@code true} if the player can reroll, {@code false} otherwise.
+     * @author Vrushabh Dhoke
+     */
+    public boolean canReroll() {
+        return rerollCounters[currentPlayer] < MAX_REROLLS;
+    }
 
+    /**
+     * Increments the reroll counter for the current player.
+     * @author Vrushabh Dhoke
+     */
+    public void incrementRerollCounter() {
+        rerollCounters[currentPlayer]++;
+    }
+
+    /**
+     * Resets the reroll counter for the current player.
+     * @author Vrushabh Dhoke
+     */
+    public void resetRerollCounter() {
+        rerollCounters[currentPlayer] = 0;
+    }
 }
