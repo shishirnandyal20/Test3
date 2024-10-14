@@ -9,7 +9,7 @@ import java.util.Random;
 public class Dice {
     private Colour color;
 
-    // Get all colors from the Colour enum but exclude GRAY
+    // Get all colors from the Colour enum but exclude GRAYz
     private static final List<Colour> availableColours = Arrays.stream(Colour.values())
             .filter(c -> c != Colour.GRAY)  // Exclude GRAY color
             .collect(Collectors.toList());

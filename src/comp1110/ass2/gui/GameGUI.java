@@ -23,15 +23,20 @@ import javafx.geometry.HPos;
 import javafx.geometry.Insets;
 import javafx.scene.input.MouseButton;
 
+import java.util.Arrays;
 import java.util.function.Consumer;
 import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class GameGUI extends BorderPane {
 
-    static final int BUILDING_WIDTH = 5;
-    static final int BUILDING_HEIGHT = 9;
+    public static final int BUILDING_WIDTH = 5;
+    public static final int BUILDING_HEIGHT = 9;
+    private int playersKeyPressCounter = 0;  // To track how many players have pressed a key
+    private int totalPlayersToPress;  // Number of players who need to press a key
+
 
     static final int TITLE_FONT_SIZE = 24;
     static final int LARGE_FONT_SIZE = 20;
@@ -138,6 +143,9 @@ public class GameGUI extends BorderPane {
         if (onStartGame != null)
             onStartGame.accept(nPlayers, isAI);
         showState();
+        setAvailableDice(Arrays.stream(game.getRolledDiceColors())
+                .map(Colour::toString)
+                .collect(Collectors.toList()));
     }
 
     private Pane makeGameOverControls(int[] finalScores) {
@@ -182,6 +190,27 @@ public class GameGUI extends BorderPane {
 
         b_confirm = new Button("Confirm (Player " + (getCurrentPlayerIndex() + 1) + ")");
         controls.add(b_confirm, 0, 1);
+        b_reroll = new Button("Reroll");
+        control_view.getChildren().add(b_reroll);
+        b_reroll.setOnAction((e) -> {
+            if (game.canReroll()) {
+                // Roll the dice using the game's rollDice method
+                Colour[] rerolledDice = game.rollDice();
+
+                // Update the GUI with the rerolled dice
+                setAvailableDice(Arrays.stream(rerolledDice)
+                        .map(Colour::toString)
+                        .collect(Collectors.toList()));
+
+                // Increment the reroll counter for the current player
+                game.incrementRerollCounter();
+                setMessage("Dice rerolled: " + Arrays.toString(rerolledDice));
+            } else {
+                // If the player has already rerolled twice, show a message
+                setMessage("No more rerolls allowed.");
+                b_reroll.setDisable(true);  // Disable the reroll button after 2 rerolls
+            }
+        });
         /**
          * Handles the action for the confirm button when clicked. This method checks if a tile candidate
          * is available, retrieves its properties, and attempts to place the tile in the game. If the tile
@@ -209,6 +238,10 @@ public class GameGUI extends BorderPane {
                 if (game.canSelectTile(tileName)) {
                     if (game.placeTile(tileName, x, y, rotation, windows)) {
                         setMessage("Tile " + tileName + " placed successfully at (" + x + ", " + y + ")");
+                        game.resetRerollCounter();
+
+                        // Re-enable the reroll button after resetting the counter
+                        b_reroll.setDisable(false);
 
                         // Notify that the tile has been placed
                         if (onTilePlaced != null) {
@@ -235,6 +268,7 @@ public class GameGUI extends BorderPane {
 
                         // Display the updated game state
                         showState();
+
                     } else {
                         // Handle failure to place the tile
                         setMessage("Failed to place tile " + tileName + " at (" + x + ", " + y + ")");
@@ -248,6 +282,9 @@ public class GameGUI extends BorderPane {
                 onConfirm.accept(b_confirm.getText());
             }
         });
+
+
+
 
 
 
@@ -739,6 +776,11 @@ public class GameGUI extends BorderPane {
         onGameAction = handler;
     }
 
+    public void setScore(int player, int score) {
+        player_view.setScore(player, score);
+    }
+
+
     /**
      * Set the event handler to be called when the "Reroll" button is
      * pressed. The event handler will receive one argument, which is
@@ -816,5 +858,10 @@ public class GameGUI extends BorderPane {
             default: return Colour.WHITE;     // Return white for unrecognized initials
         }
     }
+
+
+
+
+
 
 }
