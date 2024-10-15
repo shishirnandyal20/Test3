@@ -1,5 +1,6 @@
 package comp1110.ass2.gui;
 
+import comp1110.ass2.Ability_Track;
 import comp1110.ass2.Game;
 import javafx.application.Platform;
 import javafx.scene.Node;
@@ -36,7 +37,6 @@ public class GameGUI extends BorderPane {
     public static final int BUILDING_HEIGHT = 9;
     private int playersKeyPressCounter = 0;  // To track how many players have pressed a key
     private int totalPlayersToPress;  // Number of players who need to press a key
-
 
     static final int TITLE_FONT_SIZE = 24;
     static final int LARGE_FONT_SIZE = 20;
@@ -486,6 +486,62 @@ public class GameGUI extends BorderPane {
         BorderPane.setMargin(right, new Insets(4, 4, 4, 4));
         this.setRight(right);
     }
+    //////////////////////////////// Added code
+    /////////////////////////////////////////////////////
+
+    // Method to set up the track selection handler
+    public void setupTrackSelectionListener() {
+        // Set the event handler for when a track is selected
+        player_view.getTrackSelectors().setOnSelectionChanged(index -> {
+            // Get the current player index
+            int currentPlayer = game.getCurrentPlayer();
+
+            // Get the corresponding color based on checkbox index
+            Colour selectedColour = getTrackColourByIndex(index);
+
+            // Update the ability track in the game logic for the selected player and color
+            game.updateAbilityTrackForPlayer(currentPlayer, selectedColour);
+
+            // Fetch the updated track info and reflect the changes in the GUI
+            updateTrackInGUI(currentPlayer, selectedColour);
+
+            // Optionally, set a message in the GUI to display track selection
+            setMessage("Track selection: " + getSelectedTracks());
+        });
+    }
+
+    // Helper method to get the Colour corresponding to the track index
+    private Colour getTrackColourByIndex(int index) {
+        switch (index) {
+            case 0: return Colour.RED;
+            case 1: return Colour.BLUE;
+            case 2: return Colour.PURPLE;
+            case 3: return Colour.GREEN;
+            case 4: return Colour.YELLOW;
+            default: return null;  // Invalid selection
+        }
+    }
+
+    // Method to update the Ability Track in the GUI after it's been changed
+    public void updateTrackInGUI(int playerIndex, Colour colour) {
+        // Use the getter method from Game to access player's ability track
+        Ability_Track playerTrack = game.getPlayerAbilityTrack(playerIndex);
+
+        int nMarked = playerTrack.getMarked(colour);
+        int nBonusAvailable = playerTrack.getBonusAvailable(colour);
+        int nAbilityAvailable = playerTrack.getAbilityAvailable(colour);
+        int nBonusToNext = playerTrack.getBonusToNext(colour);
+        int nAbilityToNext = playerTrack.getAbilityToNext(colour);
+
+        // Call the setTrackInfo method to update the GUI
+        setTrackInfo(playerIndex, colour.toString(),
+                nMarked, nBonusAvailable, nAbilityAvailable,
+                nBonusToNext, nAbilityToNext);
+    }
+
+    // Method to get the currently selected tracks
+
+
 
     //////////////////////////////////////////////////////////////////////
     // public interface

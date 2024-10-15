@@ -18,9 +18,9 @@ public class Ability_Track {
     }
 
     public void initializeTrack() {
-        List<Integer> initialValues = Arrays.asList(0, 1, 2, 0, 0);
+        List<Integer> initialValues = Arrays.asList(0, 0, 0, 1, 2);
 
-        abilityTrack.put(Colour.RED, new ArrayList<>(Arrays.asList(0,1,2,0,2)));    // Initialize RED track, since it will automatically have two available ability
+        abilityTrack.put(Colour.RED, new ArrayList<>(Arrays.asList(0,0,2,1,2)));    // Initialize RED track, since it will automatically have two available ability
         abilityTrack.put(Colour.BLUE, new ArrayList<>(initialValues));
         abilityTrack.put(Colour.PURPLE, new ArrayList<>(initialValues));
         abilityTrack.put(Colour.GREEN, new ArrayList<>(initialValues));
@@ -41,18 +41,18 @@ public class Ability_Track {
         int nMarked = track.get(0) + 1;
 
 
-        int nBonusToNext = track.get(1) - 1;
-        int nAbilityToNext = track.get(2) - 1;
+        int nBonusToNext = track.get(3) - 1;
+        int nAbilityToNext = track.get(4) - 1;
 
         // Update bonus availability
-        int nBonusAvailable = track.get(3);
+        int nBonusAvailable = track.get(1);
         if (nBonusToNext == 0) {
             nBonusAvailable += 1;      // Unlock bonus
             nBonusToNext = RESET_BONUS; // Reset bonus tracker
         }
 
         // Update ability availability
-        int nAbilityAvailable = track.get(4);
+        int nAbilityAvailable = track.get(2);
         if (nAbilityToNext == 0) {
             nAbilityAvailable += 1;     // Unlock ability
             nAbilityToNext = RESET_ABILITY; // Reset ability tracker
@@ -77,28 +77,28 @@ public class Ability_Track {
     }
 
     public int getBonusAvailable(Colour colour) {
-        return abilityTrack.get(colour).get(3);
-    }
-
-    public int getAbilityAvailable(Colour colour) {
-        return abilityTrack.get(colour).get(4);
-    }
-
-    public int getBonusToNext(Colour colour) {
         return abilityTrack.get(colour).get(1);
     }
 
-    public int getAbilityToNext(Colour colour) {
+    public int getAbilityAvailable(Colour colour) {
         return abilityTrack.get(colour).get(2);
+    }
+
+    public int getBonusToNext(Colour colour) {
+        return abilityTrack.get(colour).get(3);
+    }
+
+    public int getAbilityToNext(Colour colour) {
+        return abilityTrack.get(colour).get(4);
     }
 
     // Check if an ability is available for a specific color
     public boolean isAbilityAvailable(Colour colour) {
-        return abilityTrack.get(colour).get(4) > 0;
+        return abilityTrack.get(colour).get(2) > 0;
     }
     // Check if a bonus is available for a specific color
     public boolean isBonusAvailable(Colour colour) {
-        return abilityTrack.get(colour).get(3) > 0;
+        return abilityTrack.get(colour).get(1) > 0;
     }
 
     // Print track information for a specific color, this is mainly for internal testings
@@ -106,9 +106,9 @@ public class Ability_Track {
         List<Integer> track = abilityTrack.get(colour);
         System.out.println("Track for " + colour.toString() + ":");
         System.out.println("Marked (X): " + track.get(0));
-        System.out.println("Bonuses Available: " + track.get(3));
-        System.out.println("Abilities Available: " + track.get(4));
-        System.out.println("Steps to Next Bonus: " + track.get(1));
-        System.out.println("Steps to Next Ability: " + track.get(2));
+        System.out.println("Bonuses Available: " + track.get(1));
+        System.out.println("Abilities Available: " + track.get(2));
+        System.out.println("Steps to Next Bonus: " + track.get(3));
+        System.out.println("Steps to Next Ability: " + track.get(4));
     }
 }

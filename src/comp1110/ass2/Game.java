@@ -11,6 +11,7 @@ import comp1110.ass2.gui.LibraryView.LibraryItem;
 public class Game {
     protected final Player[] players;
     //    protected final AbilityManager[] abilityManagers;
+    private Ability_Track[] ability_tracks;
     private int currentPlayer;
     private final Dice[] dice;
     private int[] rerollCounters;  // Array to track rerolls for each player
@@ -33,11 +34,14 @@ public class Game {
         rerollCounters = new int[numPlayers];
         // Initialize the player array with the specified number of players
         players = new Player[numPlayers];
+        ability_tracks = new Ability_Track[numPlayers];
         scoresheet = new int[numPlayers];  // Initialize scoresheet to track scores for each player
 
         // Create player instances with initial parameters
         for (int i = 0; i < numPlayers; i++) {
             players[i] = new Player(5, 9);
+            ability_tracks[i] =new Ability_Track();
+            ability_tracks[i].initializeTrack();
             rerollCounters[i] = 0;  // Start with 0 rerolls for each player
         }
         playersUsedDice = new boolean[numPlayers];  // Initialize to false for all players
@@ -297,5 +301,15 @@ public class Game {
      */
     public void resetRerollCounter() {
         rerollCounters[currentPlayer] = 0;
+    }
+
+    // updateability_track
+    public void updateAbilityTrackForPlayer(int playerIndex, Colour colour) {
+        Ability_Track playerTrack = ability_tracks[playerIndex];
+        playerTrack.updateTrackOnDiceSelection(colour);
+    }
+
+    public Ability_Track getPlayerAbilityTrack(int playerIndex) {
+        return ability_tracks[playerIndex];
     }
 }

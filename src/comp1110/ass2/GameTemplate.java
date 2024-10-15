@@ -55,6 +55,28 @@ public class GameTemplate extends Application {
 
 			// Set available actions for the player
 			gui.setAvailableActions(List.of("Reroll", "Give up"));
+			for (int playerIndex = 0; playerIndex < np; playerIndex++) {
+				Ability_Track playerTrack = game.getPlayerAbilityTrack(playerIndex);
+
+				// Initialize the track for each color
+				for (Colour colour : List.of(Colour.RED, Colour.BLUE, Colour.PURPLE, Colour.GREEN, Colour.YELLOW)) {
+					// Ensure the track is initialized properly
+					playerTrack.initializeTrack();
+
+					// Get the initial values for the ability track for each color
+					int nMarked = playerTrack.getMarked(colour);
+					int nBonusAvailable = playerTrack.getBonusAvailable(colour);
+					int nAbilityAvailable = playerTrack.getAbilityAvailable(colour);
+					int nBonusToNext = playerTrack.getBonusToNext(colour);
+					int nAbilityToNext = playerTrack.getAbilityToNext(colour);
+
+					// Update the GUI with the initial track info for each player and color
+					gui.setTrackInfo(playerIndex, colour.toString(),
+							nMarked, nBonusAvailable, nAbilityAvailable,
+							nBonusToNext, nAbilityToNext);
+				}
+			}
+
 		});
 
 		// Callback for confirming tile placement
@@ -101,7 +123,53 @@ public class GameTemplate extends Application {
 		});
 
 		gui.setOnTrackSelectionChanged((i) -> {
-			gui.setMessage("track selection: " + gui.getSelectedTracks());
+			//gui.setMessage("track selection: " + gui.getSelectedTracks());
+			// Add a debug message to confirm the event triggers
+			System.out.println("Track selection changed: " + i);
+
+			// Update the ability track when the track is selected
+			List<Integer> selectedTracks = gui.getSelectedTracks();
+			for (int trackIndex : selectedTracks) {
+				Colour selectedColour = null;
+				switch (trackIndex) {
+					case 0:
+						selectedColour = Colour.RED;
+						break;
+					case 1:
+						selectedColour = Colour.BLUE;
+						break;
+					case 2:
+						selectedColour = Colour.PURPLE;
+						break;
+					case 3:
+						selectedColour = Colour.GREEN;
+						break;
+					case 4:
+						selectedColour = Colour.YELLOW;
+						break;
+				}
+				System.out.println(selectedColour);
+				if (selectedColour != null) {
+					// Update the ability track GUI for the selected color and current player
+					int currentPlayer = gui.getSelectedPlayer();
+
+					game.getPlayerAbilityTrack(currentPlayer).updateTrackOnDiceSelection(selectedColour);
+					Ability_Track playerTrack = game.getPlayerAbilityTrack(currentPlayer);
+
+					int nMarked = playerTrack.getMarked(selectedColour);
+					int nBonusAvailable = playerTrack.getBonusAvailable(selectedColour);
+					int nAbilityAvailable = playerTrack.getAbilityAvailable(selectedColour);
+					int nBonusToNext = playerTrack.getBonusToNext(selectedColour);
+					int nAbilityToNext = playerTrack.getAbilityToNext(selectedColour);
+					playerTrack.displayTrackInfo(selectedColour);
+					// Call the setTrackInfo method to update the GUI
+					gui.setTrackInfo(currentPlayer, selectedColour.toString(),
+							nMarked, nBonusAvailable, nAbilityAvailable,
+							nBonusToNext, nAbilityToNext);
+					//gui.updateTrackInGUI(currentPlayer, selectedColour);
+
+				}
+			}
 		});
 
 		/**
