@@ -1,18 +1,18 @@
 //package comp1110.ass2;
 //
-//import org.junit.Before;
-//import org.junit.Test;
+//import org.junit.jupiter.api.BeforeEach;
+//import org.junit.jupiter.api.Test;
 //
-//import static org.junit.Assert.*;
-////import static org.junit.jupiter.api.Assertions.assertEquals;
-////import static org.junit.jupiter.api.Assertions.assertTrue;
+//import static org.junit.jupiter.api.Assertions.*;
+//import static org.junit.jupiter.api.Assertions.assertEquals;
+//import static org.junit.jupiter.api.Assertions.assertTrue;
 //
 //public class D2DTest {
 //
-//    .
+//    private ScoreSheet scoreSheet;
 //
 //    // This method runs before each test, setting up a new ScoreSheet instance with two players.
-//    @Before
+//    @BeforeEach
 //    public void setUp() {
 //        scoreSheet = new ScoreSheet();
 //        scoreSheet.addPlayer("Player1");  // Adding Player1 to the game
@@ -28,7 +28,7 @@
 //        scoreSheet.updateScore("Player1", 2);
 //
 //        // We expect that Player1 should win since their score is now exactly 12
-//        assertTrue("Player1 should win when the score is 12",(scoreSheet.hasWinner()));
+//        assertTrue(scoreSheet.hasWinner(), "Player1 should win when the score is 12");
 //        // Verify that Player1 is declared the winner
 //        assertEquals("Player1", scoreSheet.getWinner());
 //    }
@@ -42,7 +42,7 @@
 //        scoreSheet.updateScore("Player2", 11);
 //
 //        // There should be no winner yet since neither player has 12 points
-//        assertFalse("There should be no winner if no one has reached 12", scoreSheet.hasWinner());
+//        assertFalse(scoreSheet.hasWinner(),"There should be no winner if no one has reached 12" );
 //        // We also expect no one to be declared a winner at this point
 //        assertNull("No player should be declared a winner yet", scoreSheet.getWinner());
 //    }
@@ -54,7 +54,7 @@
 //        scoreSheet.updateScore("Player2", 15);
 //
 //        // We expect Player2 to be declared the winner since their score is greater than 12
-//        assertTrue("Player2 should win when the score exceeds 12",scoreSheet.hasWinner());
+//        assertTrue(scoreSheet.hasWinner(), "Player2 should win when the score exceeds 12");
 //        // Verify that Player2 is the winner
 //        assertEquals("Player2", scoreSheet.getWinner());
 //    }

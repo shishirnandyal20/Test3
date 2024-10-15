@@ -18,6 +18,8 @@ public class Player {
     final boolean[][] tilePlacementTracker;
     private int score = 0;
 
+    private boolean blueAbilityActivated;
+
     private boolean[] rowsScored = new boolean[9];  // To track if rows have been scored
     private boolean[] columnsScored = new boolean[5];  // To track if columns have been scored (assuming 5 columns)
 
@@ -88,6 +90,7 @@ public class Player {
             // Ensure the tile rests on the base (y == 0) or another placed tile
             if (tileY == 0 || boardState[tileY - 1][tileX] != '.') {
                 restsOnBaseOrTile = true;
+                break;
             }
         }
 
@@ -99,15 +102,62 @@ public class Player {
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
             int tileY = y + rotatedShape[1][i];
-            boardState[tileY][tileX] = windows[i] ? 'W' : 'O';
+            if (blueAbilityActivated){
+                boardState[tileY][tileX] = 'W'; // All tiles will be windows when ability activated
+            }else {
+                boardState[tileY][tileX] = windows[i] ? 'W' : 'O';
+            }
             tilePlacementTracker[tileY][tileX] = true;
         }
 
+        blueAbilityActivated = false; // Reset the blue ability
+
         // Check for row/column completions after tile placement
-        checkCoatOfArms(boardState);
-        checkCoatOfArmsForColumns(boardState);
-        checkAllRowsForCompletion(boardState);
-        checkAllColumnsForCompletion(boardState);
+//        checkCoatOfArms(boardState);
+//        checkCoatOfArmsForColumns(boardState);
+//        checkAllRowsForCompletion(boardState);
+//        checkAllColumnsForCompletion(boardState);
+
+        return true;
+    }
+    //for blue ability
+    public void setBlueAbilityActivated(boolean activated){this.blueAbilityActivated = activated;}
+
+    //for purple ability
+    public boolean placeSingleSquareTile(int x,int y){
+        if (x<0|| x >= width || y<0||y>=height){
+            return false; // check out of bound
+        }
+        if(boardState[y][x]!='.'){
+            return false; //check overlapping
+        }
+
+        // Check if the square "rests on" either the base or another tile
+        boolean restsOnBaseOrTile = false;
+        if (y == 0 || boardState[y - 1][x] != '.') {
+            restsOnBaseOrTile = true;
+        }
+        if (!restsOnBaseOrTile) {
+            return false;  // Tile must rest on the base or another tile
+        }
+
+        //Place the square
+        if (blueAbilityActivated){
+            boardState[y][x] = 'W'; // All tiles will be windows when blue ability activated
+        }else {
+            boardState[y][x]  = 'O';
+        }
+            tilePlacementTracker[y][x] = true;
+
+
+        blueAbilityActivated = false; // Reset the blue ability
+
+        //Check for row/column completions after tile placement
+//        checkCoatOfArms(boardState);
+//        checkCoatOfArmsForColumns(boardState);
+//        checkAllRowsForCompletion(boardState);
+//        checkAllColumnsForCompletion(boardState);
+
 
         return true;
     }
