@@ -118,10 +118,10 @@ public class Player {
         blueAbilityActivated = false; // Reset the blue ability
 
         // Check for row/column completions after tile placement
-//        checkCoatOfArms(boardState);
-//        checkCoatOfArmsForColumns(boardState);
-//        checkAllRowsForCompletion(boardState);
-//        checkAllColumnsForCompletion(boardState);
+        checkCoatOfArms(boardState);
+        checkCoatOfArmsForColumns(boardState);
+        checkAllRowsForCompletion(boardState);
+        checkAllColumnsForCompletion(boardState);
 
         return true;
     }

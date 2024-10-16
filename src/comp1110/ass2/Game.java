@@ -1,6 +1,9 @@
 package comp1110.ass2;
 
 import comp1110.ass2.gui.Colour;
+
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import comp1110.ass2.gui.LibraryView.LibraryItem;
 
@@ -21,6 +24,9 @@ public class Game {
     private boolean[] playersUsedDice;
     int np;  // Number of players
 
+    Character selectedColour;
+
+    int tile_length;
     /**
      * Constructs a new {@code Game} instance with the specified number of players.
      * This constructor initializes the player array and sets up the game state, including
@@ -101,6 +107,8 @@ public class Game {
         boolean success = players[currentPlayer].placeTile(tileName, x, y, rotation, windows);
 
         if (success) {
+            selectedColour = tileName.charAt(0);
+            tile_length = tileName.charAt(1);
             // Print the current player's board if the tile was placed successfully
             System.out.println("Player " + (currentPlayer + 1) + "'s Board:");
             players[currentPlayer].printBoard();
@@ -109,6 +117,7 @@ public class Game {
         }
 
         return success;
+
     }
 
     /**
@@ -312,6 +321,40 @@ public class Game {
 
     public Ability_Track getPlayerAbilityTrack(int playerIndex) {
         return ability_tracks[playerIndex];
+    }
+    public List<Colour> canSelectedDice() {
+        List<Colour> remainingDice = new ArrayList<>();
+        int removedCount = 0;
+        Colour selectColour = getTileColourFromChar(selectedColour);
+        // Iterate through the original dicelist
+        for (Colour die : getRolledDiceColors()) {
+            // Check if the die matches the selected color and we haven't removed enough
+            if (die == selectColour && removedCount < tile_length) {
+                removedCount++;  // Increment the count of removed dice
+            } else {
+                remainingDice.add(die);  // Keep the die in the remaining list
+            }
+        }
+
+        // Return the remaining dice after removing the specified number of selected color dice
+        return remainingDice;
+    }
+
+    private Colour getTileColourFromChar(char colorChar) {
+        switch (colorChar) {
+            case 'R':
+                return Colour.RED;
+            case 'B':
+                return Colour.BLUE;
+            case 'P':
+                return Colour.PURPLE;
+            case 'G':
+                return Colour.GREEN;
+            case 'Y':
+                return Colour.YELLOW;
+            default:
+                throw new IllegalArgumentException("Invalid color character: " + colorChar);
+        }
     }
 
 

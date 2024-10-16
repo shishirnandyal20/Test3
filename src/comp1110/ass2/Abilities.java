@@ -14,6 +14,11 @@ public class Abilities {
         this.abilityTrack = abilityTrack;
         this.player = player;
     }
+
+    /**
+     *Integrate usage of different abilities into a universe method
+     * @author JingyuChen
+     */
     public void useAbility(Colour colour, List<Integer> indices, Colour newColor) {
         switch (colour) {
             case RED:
@@ -36,6 +41,10 @@ public class Abilities {
     }
 
     // Red ability: Re-roll any dice
+    /**
+     *Red ability: Re-roll any dice
+     * @author JingyuChen
+     */
     private void useRedAbility(List<Integer> indices) {
         // Logic for re-rolling dice
         if (abilityTrack.isAbilityAvailable(Colour.RED)) {
@@ -53,6 +62,10 @@ public class Abilities {
     }
 
     // Blue ability: Replace X with O on the shape
+    /**
+     *Blue ability: Replace X with O on the shape
+     * @author JingyuChen
+     */
     private  void useBlueAbility() {
         // Logic for replacing X with O
         // Activate blue ability logic
@@ -74,6 +87,10 @@ public class Abilities {
     }
 
     // Purple ability: Draw one more X adjacent to the shape
+    /**
+     *Purple ability: Draw one more X adjacent to the shape
+     * @author JingyuChen
+     */
     private void usePurpleAbility(List<Integer> position) {
         // Logic for adding an adjacent X
         if (abilityTrack.isAbilityAvailable(Colour.PURPLE)) {
@@ -105,7 +122,11 @@ public class Abilities {
         }
     }
 
-    // Green ability: Change the color of a dice
+    // Green ability: Change the color of a dice 、、、
+    /**
+     *Green ability: Change the color of a dice 、、、
+     * @author JingyuChen
+     */
     private void useGreenAbility(Colour newColor, List<Integer> indices) {
         // Logic for changing the color of a dice
         if (abilityTrack.isAbilityAvailable(Colour.GREEN)) {
@@ -123,6 +144,10 @@ public class Abilities {
     }
 
     // Yellow ability: Reuse a shape that has already been used
+    /**
+     *Yellow ability: Reuse a shape that has already been used
+     * @author JingyuChen
+     */
     private void useYellowAbility() {
         // Logic for reusing a shape
         //Will be implemented once we have our facade done

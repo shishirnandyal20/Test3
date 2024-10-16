@@ -16,6 +16,8 @@ public class GameTemplate extends Application {
 	Game game;
 	Player[] players;
 
+	int count = 0;
+
 
 	@Override
 	public void start(Stage stage) throws Exception {
@@ -200,15 +202,15 @@ public class GameTemplate extends Application {
 					}
 				} else if (action.equals("Next Round")) {
 					// Handle "Next Round" button click
-
-					// Move to the next player in the game
 					game.nextPlayer();
 					gui.showState();
+					gui.setMessage("Please reroll the dice");
+					// Move to the next player in the game
+
+
 
 					// Get the current player and update the GUI to reflect the new player's state
-					int nextPlayer = game.getCurrentPlayer();
-					gui.setMessage("Next round started! It's now Player " + (nextPlayer + 1) + "'s turn.");
-					gui.showState();  // Refresh the GUI to show the next player's state
+
 
 				} else if (action.equals("Fill Ability")) {
 					// Handle "Fill Ability" button click
@@ -238,33 +240,50 @@ public class GameTemplate extends Application {
 								selectedColour = Colour.YELLOW;
 								break;
 						}
-
+						List<Colour> canSelected= game.canSelectedDice();
 						// If a valid colour was selected, update the ability track
 						if (selectedColour != null) {
 							// Get the current player
 							int currentPlayer = gui.getSelectedPlayer();
+							if(canSelected.contains(selectedColour)) {
+								// Update the ability track for the current player and selected colour
+								game.getPlayerAbilityTrack(currentPlayer).updateTrackOnDiceSelection(selectedColour);
 
-							// Update the ability track for the current player and selected colour
-							game.getPlayerAbilityTrack(currentPlayer).updateTrackOnDiceSelection(selectedColour);
+								// Get the player's updated ability track
+								Ability_Track playerTrack = game.getPlayerAbilityTrack(currentPlayer);
 
-							// Get the player's updated ability track
-							Ability_Track playerTrack = game.getPlayerAbilityTrack(currentPlayer);
+								// Retrieve and display track info
+								int nMarked = playerTrack.getMarked(selectedColour);
+								int nBonusAvailable = playerTrack.getBonusAvailable(selectedColour);
+								int nAbilityAvailable = playerTrack.getAbilityAvailable(selectedColour);
+								int nBonusToNext = playerTrack.getBonusToNext(selectedColour);
+								int nAbilityToNext = playerTrack.getAbilityToNext(selectedColour);
 
-							// Retrieve and display track info
-							int nMarked = playerTrack.getMarked(selectedColour);
-							int nBonusAvailable = playerTrack.getBonusAvailable(selectedColour);
-							int nAbilityAvailable = playerTrack.getAbilityAvailable(selectedColour);
-							int nBonusToNext = playerTrack.getBonusToNext(selectedColour);
-							int nAbilityToNext = playerTrack.getAbilityToNext(selectedColour);
+								// Display the track information
+								playerTrack.displayTrackInfo(selectedColour);
 
-							// Display the track information
-							playerTrack.displayTrackInfo(selectedColour);
+								// Update the GUI to reflect the changes
+								gui.setTrackInfo(currentPlayer, selectedColour.toString(),
+										nMarked, nBonusAvailable, nAbilityAvailable,
+										nBonusToNext, nAbilityToNext);
+								if (count<game.getNumPlayers()-2) {
+									count +=1;
 
-							// Update the GUI to reflect the changes
-							gui.setTrackInfo(currentPlayer, selectedColour.toString(),
-									nMarked, nBonusAvailable, nAbilityAvailable,
-									nBonusToNext, nAbilityToNext);
+									game.nextPlayer();
+									int nextPlayer = game.getCurrentPlayer();
+									gui.setMessage("Player " + (nextPlayer + 1) + " Select Dice to fill your ability track.");
 
+									gui.showState();
+								}else{
+									count =0;
+									game.nextPlayer();
+									gui.showState();
+
+									gui.setMessage("Select Next Round");
+								}
+							}else{
+								gui.setMessage("Cannot selected");
+							}
 							// Clear the track selection after processing
 							gui.clearTrackSelection();
 						}

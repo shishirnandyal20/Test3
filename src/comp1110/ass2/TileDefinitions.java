@@ -7,14 +7,14 @@ public class TileDefinitions {
     public static final Map<String, int[][]> tiles = Map.ofEntries(
             // Red tiles
             Map.entry("R2", new int[][]{{0, 0}, {0, 1}}),                         // R2: 2 bricks
-            Map.entry("R3", new int[][]{{1, 0, 1}, {0, 1, 1}}),                   // R3: 3 bricks in a column
+            Map.entry("R3", new int[][]{{0, 1, 1}, {0, 0, 1}}),                   // R3: 3 bricks in a column
             Map.entry("R4", new int[][]{{0, 0, 1, 1}, {0, 1, 0, 1}}),             // R4: Square shape (2x2)
             Map.entry("R5", new int[][]{{1, 2, 0, 1, 2}, {0, 0, 1, 1, 1}})
             ,       // R5: Zigzag shape
 
             // Blue tiles
             Map.entry("B2", new int[][]{{0, 0}, {0, 1}}),                         // B2: Same as R2
-            Map.entry("B3", new int[][]{{1, 0, 1}, {1, 0, 0}}),                   // B3: Same as R3
+            Map.entry("B3", new int[][]{{0, 1, 1}, {0, 0, 1}}),                   // B3: Same as R3
             Map.entry("B4L", new int[][]{{1, 1, 0, 1}, {0, 1, 2, 2}}),            // B4L: "L" shape
             Map.entry("B4R", new int[][]{{0, 0, 0, 1}, {0, 1, 2, 2}}),            // B4R: Mirrored "L"
             Map.entry("B5", new int[][]{{2, 1, 1, 1, 0}, {2, 2, 1, 0, 2}})
@@ -35,7 +35,7 @@ public class TileDefinitions {
 
             // Yellow tiles
             Map.entry("Y2", new int[][]{{0, 0}, {0, 1}}),                         // Y2: Same as R2
-            Map.entry("Y3", new int[][]{{1, 0, 1}, {0, 1, 1}}),                   // Y3: "L" shape
+            Map.entry("Y3", new int[][]{{0, 1, 1}, {0, 0, 1}}),                   // Y3: "L" shape
             Map.entry("Y4L", new int[][]{{0, 0, 1, 1}, {0, 1, 1, 2}}),            // Y4L: "L" shape, 4 bricks
             Map.entry("Y4R", new int[][]{{0, 0, 1, 1}, {1, 2, 0, 1}}),            // Y4R: Mirrored "L", 4 bricks
             Map.entry("Y5", new int[][]{{0, 0, 1, 2, 2}, {0, 1, 1, 1, 2}})        // Y5: Plus shape, 5 bricks

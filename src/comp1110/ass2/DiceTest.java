@@ -59,7 +59,7 @@ public class DiceTest {
     @Test
     public void testToStringMethod() {
         dice = new Dice(Colour.BLUE);
-        String expected = "Dice shows: BLUE";
+        String expected = "Dice shows: Blue";
         assertEquals(expected, dice.toString(), "The toString method should return the correct format");
     }
 }

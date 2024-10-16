@@ -17,6 +17,17 @@ public class Ability_Track {
         abilityTrack = new HashMap<>();
     }
 
+    public Ability_Track(int[] initVals){
+        int nMarked = initVals[0];
+        //int ,,, replace the setTrackInfo
+
+    }
+    /**
+     *This step is to initialize the ability_track. The red will initialize with two available abilities. Other will
+     *Initialize will zero available plus sign and ability.
+     * the List<Integer> has 5 values, int nMarked, int nBonusToNext, int nAbilityToNext, int nBonusAvailable, int nAbilityAvailable
+     * @author JingyuChen
+     */
     public void initializeTrack() {
         List<Integer> initialValues = Arrays.asList(0, 0, 0, 1, 2);
 
@@ -28,12 +39,20 @@ public class Ability_Track {
     }
 
     // Method to set/update a player's ability track with the provided values
+    /**
+     *Method to set/update a player's ability track with the provided values
+     * @author JingyuChen
+     */
     public void setTrackInfo(Colour colour, int nMarked, int nBonusToNext, int nAbilityToNext, int nBonusAvailable, int nAbilityAvailable) {
         List<Integer> trackInfo = Arrays.asList(nMarked,  nBonusToNext,  nAbilityToNext,  nBonusAvailable,  nAbilityAvailable);
         abilityTrack.put(colour, new ArrayList<>(trackInfo));
     }
 
     // Method to update the track when a colour of dice is selected
+    /**
+     *Method to update the track when a colour of dice is selected
+     * @author JingyuChen
+     */
     public void updateTrackOnDiceSelection(Colour colour) {
         List<Integer> track = abilityTrack.get(colour);
 
@@ -63,6 +82,10 @@ public class Ability_Track {
     }
 
     // A bunch of getters
+    /**
+     *getters
+     * @author JingyuChen
+     */
     public Map<Colour, List<Integer>> getAbilityTrack() {
         return abilityTrack;
     }
@@ -93,6 +116,10 @@ public class Ability_Track {
     }
 
     // Check if an ability is available for a specific color
+    /**
+     *Check if an ability is available for a specific color
+     * @author JingyuChen
+     */
     public boolean isAbilityAvailable(Colour colour) {
         return abilityTrack.get(colour).get(2) > 0;
     }
@@ -101,7 +128,11 @@ public class Ability_Track {
         return abilityTrack.get(colour).get(1) > 0;
     }
 
-    // Print track information for a specific color, this is mainly for internal testings
+    // Print track information for a specific color, this is mainly for internal testings 、、、
+    /**
+     *Print track information for a specific color, this is mainly for internal testings 、、、
+     * @author JingyuChen
+     */
     public void displayTrackInfo(Colour colour) {
         List<Integer> track = abilityTrack.get(colour);
         System.out.println("Track for " + colour.toString() + ":");

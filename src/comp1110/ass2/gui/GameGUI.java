@@ -183,7 +183,8 @@ public class GameGUI extends BorderPane {
         controls.setVgap(3);
 
         controls.setPadding(new Insets(3, 3, 3, 3));
-        // b_reroll = new Button("Reroll");
+        // b_
+        // = new Button("Reroll");
         // controls.add(b_reroll, 0, 0);
         // b_reroll.setOnAction((e) -> {
         // 	if (onReroll != null)
@@ -299,7 +300,7 @@ public class GameGUI extends BorderPane {
 
             // Update the message to indicate which player’s turn it is
             int nextPlayer = game.getCurrentPlayer();
-            setMessage("Player " + (nextPlayer + 1) + "'s turn. Please place a tile or pass.");
+            setMessage("Player " + (nextPlayer + 1) + " Select Dice to fill your ability track.");
         });
 
 
