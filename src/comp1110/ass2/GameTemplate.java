@@ -13,7 +13,9 @@ import java.util.stream.Collectors;
 public class GameTemplate extends Application {
 
 	GameGUI gui;
-	Game game; // Declare the Game object globally
+	Game game;
+	Player[] players;
+
 
 	@Override
 	public void start(Stage stage) throws Exception {
@@ -39,9 +41,10 @@ public class GameTemplate extends Application {
 
 			// Initialize the game with the number of players
 			game = new Game(np);
-			gui.showState();
+//			gui.showState();
 			gui.setGame(game);
 			gui.setMessage("Start new game with " + np + " players");
+
 
 			// Set available tiles for the game
 			gui.setAvailableTiles(List.of("R2", "R3", "R4", "R5", "B2", "B3", "B4L", "B4R",
@@ -54,7 +57,7 @@ public class GameTemplate extends Application {
 					.collect(Collectors.toList()));
 
 			// Set available actions for the player
-			gui.setAvailableActions(List.of("Reroll", "Give up"));
+			gui.setAvailableActions(List.of("Reroll", "Give up", "Next Round"));
 			for (int playerIndex = 0; playerIndex < np; playerIndex++) {
 				Ability_Track playerTrack = game.getPlayerAbilityTrack(playerIndex);
 
@@ -103,31 +106,31 @@ public class GameTemplate extends Application {
 
 
 			// Move to the next player in the game
-			game.nextPlayer();
+//			game.nextPlayer();
 
 			// Update the GUI to reflect the next player's state
-			gui.showState();
-			int nextPlayer = game.getCurrentPlayer();
+//			gui.showState();
+//			int nextPlayer = game.getCurrentPlayer();
 
 
 
-			// End the game if the placed tile is "R5"
-			if (p.getTileName().equals("R5")) {
-				gui.endGame(new int[4]); // End the game with a final result array
-			}
+
 		});
 
 
 		gui.setOnDiceSelectionChanged((i) -> {
 			gui.setMessage("dice selection: " + gui.getSelectedDice());
+
 		});
 
 		gui.setOnTrackSelectionChanged((i) -> {
 			//gui.setMessage("track selection: " + gui.getSelectedTracks());
 			// Add a debug message to confirm the event triggers
 			System.out.println("Track selection changed: " + i);
+			updateTrackSelection();
+			gui.clearTrackSelection();
 
-			// Update the ability track when the track is selected
+//			 Update the ability track when the track is selected
 			List<Integer> selectedTracks = gui.getSelectedTracks();
 			for (int trackIndex : selectedTracks) {
 				Colour selectedColour = null;
@@ -166,6 +169,8 @@ public class GameTemplate extends Application {
 					gui.setTrackInfo(currentPlayer, selectedColour.toString(),
 							nMarked, nBonusAvailable, nAbilityAvailable,
 							nBonusToNext, nAbilityToNext);
+					gui.clearTrackSelection();
+
 					//gui.updateTrackInGUI(currentPlayer, selectedColour);
 
 				}
@@ -179,29 +184,35 @@ public class GameTemplate extends Application {
 		 * @author Vrushabh Dhoke
 		 */
 		gui.setOnGameAction((action) -> {
-			// Check if the game is active and the action is "Reroll"
-			if (game != null && action.equals("Reroll")) {
-				// Check if the current player has rerolls left
-				if (game.canReroll()) {
-					// Roll the dice and get the result
-					Colour[] rolledDice = game.rollDice();
+			// Check if the game is active and handle different actions
+			if (game != null) {
+				if (action.equals("Reroll")) {
+					// Handle reroll logic as before
+					if (game.canReroll()) {
+						Colour[] rolledDice = game.rollDice();
+						gui.setAvailableDice(Arrays.stream(rolledDice)
+								.map(Colour::toString)
+								.collect(Collectors.toList()));
+						gui.setMessage("Dice re-rolled: " + Arrays.toString(rolledDice));
+						game.incrementRerollCounter();
+					} else {
+						gui.setMessage("No more rerolls allowed. You've used your two chances.");
+					}
+				} else if (action.equals("Next Round")) {
+					// Handle "Next Round" button click
 
-					// Update the GUI with the newly rolled dice
-					gui.setAvailableDice(Arrays.stream(rolledDice)
-							.map(Colour::toString)
-							.collect(Collectors.toList()));
+					// Move to the next player in the game
+					game.nextPlayer();
+					gui.showState();
 
-					// Set a message in the GUI displaying the re-rolled dice
-					gui.setMessage("Dice re-rolled: " + Arrays.toString(rolledDice));
-
-					// Increment the reroll counter for the current player
-					game.incrementRerollCounter();
-				} else {
-					// If the player has already rerolled twice, show a message
-					gui.setMessage("No more rerolls allowed. You've used your two chances.");
+					// Get the current player and update the GUI to reflect the new player's state
+					int nextPlayer = game.getCurrentPlayer();
+					gui.setMessage("Next round started! It's now Player " + (nextPlayer + 1) + "'s turn.");
+					gui.showState();  // Refresh the GUI to show the next player's state
 				}
 			}
 		});
+
 
 
 		gui.setOnConfirm((s) -> {
@@ -252,6 +263,58 @@ public class GameTemplate extends Application {
 
 
 
+	private void updateTrackSelection() {
+		List<Integer> selectedTracks = gui.getSelectedTracks();  // Get the selected tracks
+
+		for (int trackIndex : selectedTracks) {
+			Colour selectedColour = null;
+
+			// Determine the selected color based on track index
+			switch (trackIndex) {
+				case 0:
+					selectedColour = Colour.RED;
+					break;
+				case 1:
+					selectedColour = Colour.BLUE;
+					break;
+				case 2:
+					selectedColour = Colour.PURPLE;
+					break;
+				case 3:
+					selectedColour = Colour.GREEN;
+					break;
+				case 4:
+					selectedColour = Colour.YELLOW;
+					break;
+			}
+
+			System.out.println("Selected Colour: " + selectedColour);  // Debug to confirm the correct color is selected
+
+			if (selectedColour != null) {
+				// Update the ability track GUI for the selected color and current player
+				int currentPlayer = gui.getSelectedPlayer();
+
+				// Update the game logic with the selected track
+				game.getPlayerAbilityTrack(currentPlayer).updateTrackOnDiceSelection(selectedColour);
+				Ability_Track playerTrack = game.getPlayerAbilityTrack(currentPlayer);
+
+				// Fetch the updated information
+				int nMarked = playerTrack.getMarked(selectedColour);
+				int nBonusAvailable = playerTrack.getBonusAvailable(selectedColour);
+				int nAbilityAvailable = playerTrack.getAbilityAvailable(selectedColour);
+				int nBonusToNext = playerTrack.getBonusToNext(selectedColour);
+				int nAbilityToNext = playerTrack.getAbilityToNext(selectedColour);
+
+				// Update the GUI with the new track info
+				gui.setTrackInfo(currentPlayer, selectedColour.toString(),
+						nMarked, nBonusAvailable, nAbilityAvailable,
+						nBonusToNext, nAbilityToNext);
+
+				// Clear track selection after updating
+				gui.clearTrackSelection();
+			}
+		}
+	}
 
 
 

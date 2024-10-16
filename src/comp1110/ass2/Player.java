@@ -1,5 +1,6 @@
 package comp1110.ass2;
 
+import comp1110.ass2.gui.GameGUI;
 import comp1110.ass2.gui.LibraryView;
 
 import java.util.HashMap;
@@ -17,6 +18,7 @@ public class Player {
     private final char[][] boardState;
     final boolean[][] tilePlacementTracker;
     private int score = 0;
+    private GameGUI gui;
 
     private boolean blueAbilityActivated;
 
@@ -29,6 +31,7 @@ public class Player {
     private boolean[] activatedRows = new boolean[9];  // Flags for all rows
     private boolean[] activatedColumns = new boolean[5];  // Flags for all columns
 
+
     /**
      * Constructor to initialize a player's board of given width and height.
      *
@@ -37,6 +40,7 @@ public class Player {
      * Author: Vrushabh Dhoke
      */
     public Player(int width, int height) {
+
         this.width = width;
         this.height = height;
         this.placedTiles = new HashMap<>();
@@ -51,6 +55,7 @@ public class Player {
             }
         }
     }
+
 
     /**
      * Places a tile on the player's board if it does not overlap with existing tiles
@@ -192,6 +197,7 @@ public class Player {
 
             if (rowFilled) {
                 System.out.println("Coat of arms activated on row " + row + " from the bottom");
+                gui.setRowCoA(row,true);
                 rowsCompleted[i] = true;  // Mark this row as completed
             }
         }
@@ -227,6 +233,7 @@ public class Player {
 
             if (columnFilled) {
                 System.out.println("Coat of arms activated on column " + col);
+                gui.setRowCoA(col,true);
                 columnsCompleted[i] = true;  // Mark this column as completed
             }
         }

@@ -25,6 +25,8 @@ import javafx.geometry.Insets;
 import javafx.scene.input.MouseButton;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
@@ -70,6 +72,8 @@ public class GameGUI extends BorderPane {
     private Consumer<String> onGameAction;
     private Consumer<String> onReroll;
     private Consumer<String> onColourChange;
+
+
 
     private Placement candidate = null;
     private int candidate_index = -1;
@@ -190,27 +194,27 @@ public class GameGUI extends BorderPane {
 
         b_confirm = new Button("Confirm (Player " + (getCurrentPlayerIndex() + 1) + ")");
         controls.add(b_confirm, 0, 1);
-        b_reroll = new Button("Reroll");
-        control_view.getChildren().add(b_reroll);
-        b_reroll.setOnAction((e) -> {
-            if (game.canReroll()) {
-                // Roll the dice using the game's rollDice method
-                Colour[] rerolledDice = game.rollDice();
-
-                // Update the GUI with the rerolled dice
-                setAvailableDice(Arrays.stream(rerolledDice)
-                        .map(Colour::toString)
-                        .collect(Collectors.toList()));
-
-                // Increment the reroll counter for the current player
-                game.incrementRerollCounter();
-                setMessage("Dice rerolled: " + Arrays.toString(rerolledDice));
-            } else {
-                // If the player has already rerolled twice, show a message
-                setMessage("No more rerolls allowed.");
-                b_reroll.setDisable(true);  // Disable the reroll button after 2 rerolls
-            }
-        });
+//        b_reroll = new Button("Reroll");
+//        control_view.getChildren().add(b_reroll);
+//        b_reroll.setOnAction((e) -> {
+//            if (game.canReroll()) {
+//                // Roll the dice using the game's rollDice method
+//                Colour[] rerolledDice = game.rollDice();
+//
+//                // Update the GUI with the rerolled dice
+//                setAvailableDice(Arrays.stream(rerolledDice)
+//                        .map(Colour::toString)
+//                        .collect(Collectors.toList()));
+//
+//                // Increment the reroll counter for the current player
+//                game.incrementRerollCounter();
+//                setMessage("Dice rerolled: " + Arrays.toString(rerolledDice));
+//            } else {
+//                // If the player has already rerolled twice, show a message
+//                setMessage("No more rerolls allowed.");
+//                b_reroll.setDisable(true);  // Disable the reroll button after 2 rerolls
+//            }
+//        });
         /**
          * Handles the action for the confirm button when clicked. This method checks if a tile candidate
          * is available, retrieves its properties, and attempts to place the tile in the game. If the tile
@@ -238,10 +242,6 @@ public class GameGUI extends BorderPane {
                 if (game.canSelectTile(tileName)) {
                     if (game.placeTile(tileName, x, y, rotation, windows)) {
                         setMessage("Tile " + tileName + " placed successfully at (" + x + ", " + y + ")");
-                        game.resetRerollCounter();
-
-                        // Re-enable the reroll button after resetting the counter
-                        b_reroll.setDisable(false);
 
                         // Notify that the tile has been placed
                         if (onTilePlaced != null) {
@@ -249,25 +249,43 @@ public class GameGUI extends BorderPane {
                         }
 
                         // Get the current player and update the view
-                        int currentPlayer = player_selector.getSelectionModel().getSelectedIndex();
-                        building_view.show(currentPlayer); // Update the current player's building view
+//                        int currentPlayer = player_selector.getSelectionModel().getSelectedIndex();
+//                        building_view.show(currentPlayer); // Update the current player's building view
 
                         // Clear the current candidate and deselect the library view
                         candidate = null;
                         library_view.clearSelection();
 
-                        // Move to the next player
-                        int nextPlayer = (currentPlayer + 1) % player_selector.getTabs().size();
-                        player_selector.getSelectionModel().select(nextPlayer);
+                        // Circular queue implementation: iterate over other players (np-1)
+//                        int np = player_selector.getTabs().size(); // Number of players
+//                        int remainingPlayers = np - 1; // We skip the current player
 
-                        // Update the building view for the new player
-                        building_view.show(nextPlayer);
+//                        int nextPlayer = (currentPlayer + 1) % np; // Start with the next player
+//                        while (remainingPlayers > 0) {
+//                            // Move to the next player
+//                            player_selector.getSelectionModel().select(nextPlayer);
+//
+//                            // Simulate checkbox selection for the next player
+//                            // Assuming you have a method like `checkbox.getSelection()` to get the selection
+//                            List<Integer> selections = checkbox.getSelection(); // Replace with actual method
+//                            System.out.println("Player " + (nextPlayer + 1) + " selected checkbox: " + selections);
+//
+//                            // Clear the checkbox selection for this player
+//                            checkbox.clearSelection(); // Clear selection (replace with actual method)
+//
+//                            // Move to the next player in a circular fashion
+//                            nextPlayer = (nextPlayer + 1) % np;
+//                            remainingPlayers--;
+//
+//                            // Optionally, you can add a delay here if you want players to select manually
+//                            // Thread.sleep(1000); // Example for adding a delay if necessary
+//                        }
 
-                        // Disable tile selection for the current player (optional)
-//                library_view.setDisable(true);
+//                        // Update the building view for the final next player
+//                        building_view.show(nextPlayer);
 
                         // Display the updated game state
-                        showState();
+//                        showState();
 
                     } else {
                         // Handle failure to place the tile
@@ -288,13 +306,30 @@ public class GameGUI extends BorderPane {
 
 
 
+
+
+
         b_pass = new Button("Pass (player #)");
         controls.add(b_pass, 0, 2);
+
+        final int[] startingPlayer = {-1};  // To store the starting player index only once
+        final Set<Integer> playersWhoPassed = new HashSet<>();  // To track players who have passed
+
+// Handler for "Pass" button action
         b_pass.setOnAction((e) -> {
-            if (onPass != null) {
-                onPass.accept(b_pass.getText());
-            }
+            game.nextPlayer();
+            showState();
+
         });
+
+
+
+
+
+
+
+
+
         b_colour_change = new MenuButton("Action...");
         for (int i = 0; i < 5; i++) {
             Colour c = Colour.values()[i];
@@ -312,19 +347,30 @@ public class GameGUI extends BorderPane {
     }
 
     public void showState() {
-        int i = player_selector.getSelectionModel().getSelectedIndex();
-        if (candidate != null && (i == candidate_index))
-            building_view.show(i, candidate, false);
-        else
-            building_view.show(i);
-        if (i >= 0) {
-            player_view.show(i);
+
+        // Get the current player index from the game logic, not the UI
+        int currentPlayerIndex = game.getCurrentPlayer();  // Retrieve the current player from the game
+
+        // Update the player selector to reflect the current player's turn
+        player_selector.getSelectionModel().select(currentPlayerIndex);
+
+        // Show the current player's building view
+        if (candidate != null && (currentPlayerIndex == candidate_index)) {
+            building_view.show(currentPlayerIndex, candidate, false);  // Show building view with candidate
+        } else {
+            building_view.show(currentPlayerIndex);  // Show the building view for the current player
         }
 
-        // Update button text
-        b_confirm.setText("Confirm (Player " + (i + 1) + ")");
-        b_pass.setText("Pass (Player " + (i + 1) + ")");
+        // Show the player state (e.g., scores, resources, etc.)
+        if (currentPlayerIndex >= 0) {
+            player_view.show(currentPlayerIndex);  // Update the player view for the current player
+        }
+
+        // Update the button text to reflect the current player’s turn
+        b_confirm.setText("Confirm (Player " + (currentPlayerIndex + 1) + ")");
+        b_pass.setText("Pass (Player " + (currentPlayerIndex + 1) + ")");
     }
+
 
     /**
      * Retrieves the index of the currently selected player from the player selector.
@@ -556,7 +602,7 @@ public class GameGUI extends BorderPane {
         makeSetupControls();
         makePlayerControls();
         control_view.getChildren().add(game_setup_controls);
-        showState();
+
     }
 
 
@@ -914,8 +960,37 @@ public class GameGUI extends BorderPane {
             default: return Colour.WHITE;     // Return white for unrecognized initials
         }
     }
+    private Colour getColourFromTrackIndex(int trackIndex) {
+        switch (trackIndex) {
+            case 0:
+                return Colour.RED;
+            case 1:
+                return Colour.BLUE;
+            case 2:
+                return Colour.PURPLE;
+            case 3:
+                return Colour.GREEN;
+            case 4:
+                return Colour.YELLOW;
+            default:
+                return null;
+        }
+    }
 
 
+    private void waitForTrackSelection(int nextPlayer) {
+        while (true) {
+            List<Integer> selectedTracks = getSelectedTracks();
+            if (selectedTracks.size() == 1) {
+                break;  // Proceed only if exactly one track is selected
+            }
+            try {
+                Thread.sleep(500);  // Check every half second if a track is selected
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+    }
 
 
 
