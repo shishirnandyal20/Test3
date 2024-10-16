@@ -118,10 +118,11 @@ public class Game {
      *
      * @author Vrushabh Dhoke
      */
-    private void initializeDice() {
+    public void initializeDice() {
         // Loop through each die in the dice array and set to white
         for (int i = 0; i < dice.length; i++) {
             dice[i] = new Dice(Colour.WHITE);  // All dice set to white (wildcard)
+
         }
     }
 

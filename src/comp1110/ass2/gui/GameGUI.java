@@ -238,6 +238,13 @@ public class GameGUI extends BorderPane {
                     windows[i] = candidate.getWindow(i);
                 }
 
+                // Check if it's the current player's turn
+                int currentPlayer = game.getCurrentPlayer();
+                if (player_selector.getSelectionModel().getSelectedIndex() != currentPlayer) {
+                    setMessage("It's not your turn!");
+                    return;  // Prevent tile placement if it's not the player's turn
+                }
+
                 // Check if the tile can be selected and placed on the game board
                 if (game.canSelectTile(tileName)) {
                     if (game.placeTile(tileName, x, y, rotation, windows)) {
@@ -248,55 +255,19 @@ public class GameGUI extends BorderPane {
                             onTilePlaced.accept(candidate);
                         }
 
-                        // Get the current player and update the view
-//                        int currentPlayer = player_selector.getSelectionModel().getSelectedIndex();
-//                        building_view.show(currentPlayer); // Update the current player's building view
-
                         // Clear the current candidate and deselect the library view
                         candidate = null;
                         library_view.clearSelection();
 
-                        // Circular queue implementation: iterate over other players (np-1)
-//                        int np = player_selector.getTabs().size(); // Number of players
-//                        int remainingPlayers = np - 1; // We skip the current player
-
-//                        int nextPlayer = (currentPlayer + 1) % np; // Start with the next player
-//                        while (remainingPlayers > 0) {
-//                            // Move to the next player
-//                            player_selector.getSelectionModel().select(nextPlayer);
-//
-//                            // Simulate checkbox selection for the next player
-//                            // Assuming you have a method like `checkbox.getSelection()` to get the selection
-//                            List<Integer> selections = checkbox.getSelection(); // Replace with actual method
-//                            System.out.println("Player " + (nextPlayer + 1) + " selected checkbox: " + selections);
-//
-//                            // Clear the checkbox selection for this player
-//                            checkbox.clearSelection(); // Clear selection (replace with actual method)
-//
-//                            // Move to the next player in a circular fashion
-//                            nextPlayer = (nextPlayer + 1) % np;
-//                            remainingPlayers--;
-//
-//                            // Optionally, you can add a delay here if you want players to select manually
-//                            // Thread.sleep(1000); // Example for adding a delay if necessary
-//                        }
-
-//                        // Update the building view for the final next player
-//                        building_view.show(nextPlayer);
-
-                        // Display the updated game state
-//                        showState();
-
+                        // Don't automatically switch players here
+                        showState();  // Update the view for the same player
                     } else {
-                        // Handle failure to place the tile
                         setMessage("Failed to place tile " + tileName + " at (" + x + ", " + y + ")");
                     }
                 } else {
-                    // Handle case when tile cannot be selected
                     setMessage("Cannot select tile " + tileName);
                 }
             } else if (onConfirm != null) {
-                // If no tile is selected, trigger confirm action with button text
                 onConfirm.accept(b_confirm.getText());
             }
         });
@@ -317,10 +288,21 @@ public class GameGUI extends BorderPane {
 
 // Handler for "Pass" button action
         b_pass.setOnAction((e) -> {
+            // Move to the next player only when the pass button is clicked
             game.nextPlayer();
+
+            // Clear the dice selection for the new player
+            clearDiceSelection();
+
+            // Update the game state and GUI to reflect the new player's turn
             showState();
 
+            // Update the message to indicate which player’s turn it is
+            int nextPlayer = game.getCurrentPlayer();
+            setMessage("Player " + (nextPlayer + 1) + "'s turn. Please place a tile or pass.");
         });
+
+
 
 
 
@@ -347,9 +329,8 @@ public class GameGUI extends BorderPane {
     }
 
     public void showState() {
-
-        // Get the current player index from the game logic, not the UI
-        int currentPlayerIndex = game.getCurrentPlayer();  // Retrieve the current player from the game
+        // Get the current player index from the game logic
+        int currentPlayerIndex = game.getCurrentPlayer();
 
         // Update the player selector to reflect the current player's turn
         player_selector.getSelectionModel().select(currentPlayerIndex);
@@ -361,12 +342,12 @@ public class GameGUI extends BorderPane {
             building_view.show(currentPlayerIndex);  // Show the building view for the current player
         }
 
-        // Show the player state (e.g., scores, resources, etc.)
+        // Update the player view
         if (currentPlayerIndex >= 0) {
             player_view.show(currentPlayerIndex);  // Update the player view for the current player
         }
 
-        // Update the button text to reflect the current player’s turn
+        // Update the button text to reflect the current player's turn
         b_confirm.setText("Confirm (Player " + (currentPlayerIndex + 1) + ")");
         b_pass.setText("Pass (Player " + (currentPlayerIndex + 1) + ")");
     }
@@ -960,37 +941,8 @@ public class GameGUI extends BorderPane {
             default: return Colour.WHITE;     // Return white for unrecognized initials
         }
     }
-    private Colour getColourFromTrackIndex(int trackIndex) {
-        switch (trackIndex) {
-            case 0:
-                return Colour.RED;
-            case 1:
-                return Colour.BLUE;
-            case 2:
-                return Colour.PURPLE;
-            case 3:
-                return Colour.GREEN;
-            case 4:
-                return Colour.YELLOW;
-            default:
-                return null;
-        }
-    }
 
 
-    private void waitForTrackSelection(int nextPlayer) {
-        while (true) {
-            List<Integer> selectedTracks = getSelectedTracks();
-            if (selectedTracks.size() == 1) {
-                break;  // Proceed only if exactly one track is selected
-            }
-            try {
-                Thread.sleep(500);  // Check every half second if a track is selected
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }
-    }
 
 
 
