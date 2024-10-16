@@ -251,6 +251,7 @@ public class GameGUI extends BorderPane {
                     if (game.placeTile(tileName, x, y, rotation, windows)) {
                         setMessage("Tile " + tileName + " placed successfully at (" + x + ", " + y + ")");
 
+
                         // Notify that the tile has been placed
                         if (onTilePlaced != null) {
                             onTilePlaced.accept(candidate);
@@ -638,6 +639,8 @@ public class GameGUI extends BorderPane {
      * @return a list of indices of the currently selected dice.
      */
     public List<Integer> getSelectedDice() {
+
+
         return dice_view.selectors().getSelection();
     }
 

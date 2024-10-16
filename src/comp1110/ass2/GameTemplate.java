@@ -9,7 +9,7 @@ import javafx.stage.Stage;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
-
+import comp1110.ass2.Abilities;
 public class GameTemplate extends Application {
 
 	GameGUI gui;
@@ -59,7 +59,7 @@ public class GameTemplate extends Application {
 					.collect(Collectors.toList()));
 
 			// Set available actions for the player
-			gui.setAvailableActions(List.of("Reroll", "Give up", "Next Round","Roll","Fill Ability"));
+			gui.setAvailableActions(List.of("Reroll", "Give up", "Next Round","Roll","Fill Ability","Use Red Ability","Use Yellow Ability","Use Green Ability","Use Purple Ability","Use Blue Ability"));
 			for (int playerIndex = 0; playerIndex < np; playerIndex++) {
 				Ability_Track playerTrack = game.getPlayerAbilityTrack(playerIndex);
 
@@ -205,6 +205,7 @@ public class GameTemplate extends Application {
 					game.nextPlayer();
 					gui.showState();
 					gui.setMessage("Please reroll the dice");
+					game.initializeDice();
 					// Move to the next player in the game
 
 
@@ -257,6 +258,7 @@ public class GameTemplate extends Application {
 								int nBonusAvailable = playerTrack.getBonusAvailable(selectedColour);
 								int nAbilityAvailable = playerTrack.getAbilityAvailable(selectedColour);
 								int nBonusToNext = playerTrack.getBonusToNext(selectedColour);
+
 								int nAbilityToNext = playerTrack.getAbilityToNext(selectedColour);
 
 								// Display the track information

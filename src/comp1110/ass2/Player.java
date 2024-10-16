@@ -4,7 +4,9 @@ import comp1110.ass2.gui.GameGUI;
 import comp1110.ass2.gui.LibraryView;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * This class represents a Player's building facade.
@@ -19,6 +21,8 @@ public class Player {
     final boolean[][] tilePlacementTracker;
     private int score = 0;
     private GameGUI gui;
+
+    private Set<String> tilee = new HashSet<>();
 
     private boolean blueAbilityActivated;
 
@@ -70,6 +74,7 @@ public class Player {
      * Author: Vrushabh Dhoke
      */
     public boolean placeTile(String tileName, int x, int y, int rotation, boolean[] windows) {
+
         int[][] tileShape = LibraryView.LibraryItem.tiles.get(tileName);
         if (tileShape == null) {
             return false;  // Invalid tile shape
@@ -122,6 +127,7 @@ public class Player {
         checkCoatOfArmsForColumns(boardState);
         checkAllRowsForCompletion(boardState);
         checkAllColumnsForCompletion(boardState);
+
 
         return true;
     }

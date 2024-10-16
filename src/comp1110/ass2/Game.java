@@ -2,9 +2,8 @@ package comp1110.ass2;
 
 import comp1110.ass2.gui.Colour;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
 import comp1110.ass2.gui.LibraryView.LibraryItem;
 
 /**
@@ -13,6 +12,8 @@ import comp1110.ass2.gui.LibraryView.LibraryItem;
  */
 public class Game {
     protected final Player[] players;
+
+    Set<String> tilee = new HashSet<>();
     //    protected final AbilityManager[] abilityManagers;
     private Ability_Track[] ability_tracks;
     private int currentPlayer;
@@ -112,6 +113,8 @@ public class Game {
             // Print the current player's board if the tile was placed successfully
             System.out.println("Player " + (currentPlayer + 1) + "'s Board:");
             players[currentPlayer].printBoard();
+            if(tileName.charAt(1) - '0' >3 )
+            {tilee.add(tileName);}
         } else {
             System.out.println("Failed to place tile for Player " + (currentPlayer + 1));
         }
@@ -194,6 +197,11 @@ public class Game {
      * @author Vrushabh Dhoke
      */
     public boolean canSelectTile(String tileName) {
+        if(!tilee.contains(tileName))
+        {
+//        if(!tilee.contains(tileName)){
+
+
         // Get the required number of dice for the tile
         int requiredSize = LibraryItem.tiles.get(tileName)[0].length;
 
@@ -214,7 +222,9 @@ public class Game {
         }
 
         // Return true if the total matching dice and wildcards meet or exceed the required size
-        return (colorCount + wildcardCount) >= requiredSize;
+        return (colorCount + wildcardCount) >= requiredSize;}
+
+        return false;
     }
 
     /**
@@ -355,6 +365,21 @@ public class Game {
             default:
                 throw new IllegalArgumentException("Invalid color character: " + colorChar);
         }
+    }
+
+
+    public Colour[] rollDiceSpecific(List<Integer> diceIndicesToRoll) {
+        Colour[] diceColors = new Colour[dice.length];
+
+        // Roll only the dice specified in the diceIndicesToRoll list
+        for (int i = 0; i < dice.length; i++) {
+            if (diceIndicesToRoll.contains(i)) {
+                diceColors[i] = dice[i].roll();  // Roll the dice at this index
+            }
+        }
+
+        // Return the array of colors after the specified dice have been rolled
+        return diceColors;
     }
 
 
