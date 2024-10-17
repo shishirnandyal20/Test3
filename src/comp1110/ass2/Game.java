@@ -65,28 +65,28 @@ public class Game {
         initializeDice();  // Properly initialize each die in the array
     }
 
-    /**
-     * Marks that a player has used their dice in the current round.
-     *
-     * @param playerIndex The index of the player who has used their dice.
-     * @author Vrushabh Dhoke
-     */
-    private void markPlayerDiceUsed(int playerIndex) {
-        playersUsedDice[playerIndex] = true;
-    }
+//    /** Not Used Code
+//     * Marks that a player has used their dice in the current round.
+//     *
+//     * @param playerIndex The index of the player who has used their dice.
+//     * @author Vrushabh Dhoke
+//     */
+//    private void markPlayerDiceUsed(int playerIndex) {
+//        playersUsedDice[playerIndex] = true;
+//    }
 
-    /**
-     * Checks if all players have used their dice in the current round.
-     *
-     * @return {@code true} if all players have used their dice, {@code false} otherwise.
-     * @author Vrushabh Dhoke
-     */
-    private boolean haveAllPlayersUsedDice() {
-        for (boolean used : playersUsedDice) {
-            if (!used) return false;
-        }
-        return true;
-    }
+//    /**
+//     * Checks if all players have used their dice in the current round.
+//     *
+//     * @return {@code true} if all players have used their dice, {@code false} otherwise.
+//     * @author Vrushabh Dhoke
+//     */
+//    private boolean haveAllPlayersUsedDice() {
+//        for (boolean used : playersUsedDice) {
+//            if (!used) return false;
+//        }
+//        return true;
+//    }
 
     /**
      * Attempts to place a tile for the current player at the specified position, with the given rotation and window configuration.
@@ -414,6 +414,16 @@ public class Game {
 //        return diceColors;
 //    }
 
+    public boolean checkForEndGame() {
+        for (Player player : players) {
+            if (player.getScore() >= 12) {
+              System.out.println("Player has reached 12 points. Ending the game.");
+              return true;
+
+            }
+        }
+        return false;
+    }
 
 
 }

@@ -20,7 +20,7 @@ public class Player {
     public final Map<String, TilePlacement> placedTiles;  // Tracks tiles placed on the board
     private final char[][] boardState;  // Stores the current state of the board
     final boolean[][] tilePlacementTracker;  // Tracks where tiles are placed on the board
-    private int score = 0;  // Player's current score
+    int score = 0;  // Player's current score
     private GameGUI gui;  // Reference to the graphical user interface
 
     private Set<String> tilee = new HashSet<>();  // Set to store tile names
@@ -130,7 +130,7 @@ public class Player {
      * Activates the blue ability, which causes all placed tiles to become windows.
      *
      * @param activated Whether the blue ability is activated.
-     * Author: Vrushabh Dhoke
+     * Author: Jignyu
      */
     public void setBlueAbilityActivated(boolean activated) {
         this.blueAbilityActivated = activated;
@@ -143,7 +143,7 @@ public class Player {
      * @param x The x-coordinate where the tile is placed.
      * @param y The y-coordinate where the tile is placed.
      * @return true if the tile is successfully placed, false otherwise.
-     * Author: Vrushabh Dhoke
+     * Author: Jignyu
      */
     public boolean placeSingleSquareTile(int x, int y) {
         if (x < 0 || x >= width || y < 0 || y >= height) {
@@ -361,6 +361,7 @@ public class Player {
         int rows = boardState.length;
         int columns = 5;
 
+
         for (int col = 0; col < columns; col++) {
             if (columnsScored[col]) {
                 continue;  // Skip already scored columns
@@ -422,47 +423,47 @@ public class Player {
         }
     }
 
-    /**
-     * Activates a specific row, marking it as activated in the game logic.
-     *
-     * @param rowIndex The index of the row to activate.
-     * Author: Vrushabh Dhoke
-     */
-    public void activateRow(int rowIndex) {
-        activatedRows[rowIndex] = true;
-    }
-
-    /**
-     * Activates a specific column, marking it as activated in the game logic.
-     *
-     * @param colIndex The index of the column to activate.
-     * Author: Vrushabh Dhoke
-     */
-    public void activateColumn(int colIndex) {
-        activatedColumns[colIndex] = true;
-    }
-
-    /**
-     * Checks if a row is activated.
-     *
-     * @param rowIndex The index of the row.
-     * @return true if the row is activated, false otherwise.
-     * Author: Vrushabh Dhoke
-     */
-    public boolean isRowActivated(int rowIndex) {
-        return activatedRows[rowIndex];
-    }
-
-    /**
-     * Checks if a column is activated.
-     *
-     * @param colIndex The index of the column.
-     * @return true if the column is activated, false otherwise.
-     * Author: Vrushabh Dhoke
-     */
-    public boolean isColumnActivated(int colIndex) {
-        return activatedColumns[colIndex];
-    }
+//    /** Commented Out Code and not removed to see if somethings breaks we can get back to last state.
+//     * Activates a specific row, marking it as activated in the game logic.
+//     *
+//     * @param rowIndex The index of the row to activate.
+//     * Author: Vrushabh Dhoke
+//     */
+//    public void activateRow(int rowIndex) {
+//        activatedRows[rowIndex] = true;
+//    }
+//
+//    /**
+//     * Activates a specific column, marking it as activated in the game logic.
+//     *
+//     * @param colIndex The index of the column to activate.
+//     * Author: Vrushabh Dhoke
+//     */
+//    public void activateColumn(int colIndex) {
+//        activatedColumns[colIndex] = true;
+//    }
+//
+//    /**
+//     * Checks if a row is activated.
+//     *
+//     * @param rowIndex The index of the row.
+//     * @return true if the row is activated, false otherwise.
+//     * Author: Vrushabh Dhoke
+//     */
+//    public boolean isRowActivated(int rowIndex) {
+//        return activatedRows[rowIndex];
+//    }
+//
+//    /**
+//     * Checks if a column is activated.
+//     *
+//     * @param colIndex The index of the column.
+//     * @return true if the column is activated, false otherwise.
+//     * Author: Vrushabh Dhoke
+//     */
+//    public boolean isColumnActivated(int colIndex) {
+//        return activatedColumns[colIndex];
+//    }
 
     /**
      * Returns the player's current score.
@@ -473,4 +474,8 @@ public class Player {
     public int getScore() {
         return score;
     }
+
+
+
+
 }

@@ -292,7 +292,17 @@ public class GameGUI extends BorderPane {
         final int[] startingPlayer = {-1};  // To store the starting player index only once
         final Set<Integer> playersWhoPassed = new HashSet<>();  // To track players who have passed
 
-// Handler for "Pass" button action
+/**
+ * Handles the "Pass" button action for the current player.
+ * When the pass button is clicked, the game advances to the next player,
+ * clears the dice selection for the new player, updates the game state,
+ * and reflects the changes in the GUI. A message is displayed to indicate
+ * the next player’s turn to select dice for filling their ability track.
+ *
+ * @param e The action event triggered by clicking the pass button.
+ * @author Vrushabh Dhoke
+ */
+
         b_pass.setOnAction((e) -> {
             // Move to the next player only when the pass button is clicked
             game.nextPlayer();
@@ -308,15 +318,6 @@ public class GameGUI extends BorderPane {
             setMessage("Player " + (nextPlayer + 1) + " Select Dice to fill your ability track.");
 
         });
-
-
-
-
-
-
-
-
-
 
 
         b_colour_change = new MenuButton("Action...");
@@ -335,6 +336,21 @@ public class GameGUI extends BorderPane {
 
     }
 
+    /**
+     * Updates the game state and GUI to reflect the current player's turn.
+     * This method retrieves the current player's index from the game logic and
+     * updates the player selector, building view, and player view accordingly.
+     * It also adjusts the text of the "Confirm" and "Pass" buttons to indicate
+     * the current player. If a tile candidate is selected, it displays the candidate
+     * on the current player's building view.
+     *
+     * - Updates the player selector to highlight the current player's tab.
+     * - Displays the current player's building view, with a candidate if available.
+     * - Updates the player view panel with the current player's information.
+     * - Adjusts the "Confirm" and "Pass" buttons to reflect the current player's turn.
+     *
+     * @author Vrushabh Dhoke
+     */
     public void showState() {
         // Get the current player index from the game logic
         int currentPlayerIndex = game.getCurrentPlayer();
@@ -437,41 +453,41 @@ public class GameGUI extends BorderPane {
                 });
             }
 
-        building_view.setOnKeyPressed(e -> {
-            if (candidate == null) {
-                e.consume();
-                return;
-            }
-            switch (e.getCode()) {
-                case RIGHT -> {
-                    candidate.movePosition(1, 0);
-                    showState();
-                }
-                case LEFT -> {
-                    candidate.movePosition(-1, 0);
-                    showState();
-                }
-                case UP -> {
-                    candidate.movePosition(0, 1);
-                    showState();
-                }
-                case DOWN -> {
-                    candidate.movePosition(0, -1);
-                    showState();
-                }
-                case SPACE, R -> {
-                    candidate.rotateClockwise();
-                    showState();
-                }
-                case DIGIT0, NUMPAD0 -> { candidate.setNoBrick(); showState(); }
-                case DIGIT1, NUMPAD1 -> { candidate.setBrick(0); showState(); }
-                case DIGIT2, NUMPAD2 -> { candidate.setBrick(1); showState(); }
-                case DIGIT3, NUMPAD3 -> { candidate.setBrick(2); showState(); }
-                case DIGIT4, NUMPAD4 -> { candidate.setBrick(3); showState(); }
-                case DIGIT5, NUMPAD5 -> { candidate.setBrick(4); showState(); }
-            }
-            e.consume();
-        });
+//        building_view.setOnKeyPressed(e -> {
+//            if (candidate == null) {
+//                e.consume();
+//                return;
+//            }
+//            switch (e.getCode()) {
+//                case RIGHT -> {
+//                    candidate.movePosition(1, 0);
+//                    showState();
+//                }
+//                case LEFT -> {
+//                    candidate.movePosition(-1, 0);
+//                    showState();
+//                }
+//                case UP -> {
+//                    candidate.movePosition(0, 1);
+//                    showState();
+//                }
+//                case DOWN -> {
+//                    candidate.movePosition(0, -1);
+//                    showState();
+//                }
+//                case SPACE, R -> {
+//                    candidate.rotateClockwise();
+//                    showState();
+//                }
+//                case DIGIT0, NUMPAD0 -> { candidate.setNoBrick(); showState(); }
+//                case DIGIT1, NUMPAD1 -> { candidate.setBrick(0); showState(); }
+//                case DIGIT2, NUMPAD2 -> { candidate.setBrick(1); showState(); }
+//                case DIGIT3, NUMPAD3 -> { candidate.setBrick(2); showState(); }
+//                case DIGIT4, NUMPAD4 -> { candidate.setBrick(3); showState(); }
+//                case DIGIT5, NUMPAD5 -> { candidate.setBrick(4); showState(); }
+//            }
+//            e.consume();
+//        });
 
         left.getChildren().add(player_pane);
         VBox.setVgrow(player_pane, Priority.ALWAYS);
@@ -672,8 +688,7 @@ public class GameGUI extends BorderPane {
 
     /**
      * Toggle display status of the coat-of-arms next to a row.
-     * @param player The player whose building should be updated
-     *        (0 to number of players - 1).
+     *
      * @param y The row index. Note that this must be one of 1, 3 or 5.
      * @param highlightOn Whether the CoA should be highlighted (shown
      *        in gold colour) or not (shown in black).
@@ -684,9 +699,8 @@ public class GameGUI extends BorderPane {
 
     /**
      * Toggle display status of the coat-of-arms on top of a column
-     * @param player The player whose building should be updated
-     *        (0 to number of players - 1).
-     * @param y The row index. Note that this must be one of 1 or 3.
+     *
+     * @param x The row index. Note that this must be one of 1 or 3.
      * @param highlightOn Whether the CoA should be highlighted (shown
      *        in gold colour) or not (shown in black).
      */
@@ -956,9 +970,13 @@ public class GameGUI extends BorderPane {
         }
     }
 
-
-
-
+    /**
+     * Enables the "Confirm" button in the GUI.
+     * This method ensures that the "Confirm" button is no longer disabled,
+     * allowing the current player to confirm their actions, such as tile placement.
+     *
+     * @author Vrushabh Dhoke
+     */
     public void enableConfirmButton() {
         b_confirm.setDisable(false);
     }

@@ -86,39 +86,31 @@ public class GameTemplate extends Application {
 
 		});
 
-		// Callback for confirming tile placement
+
 		/**
-		 * Handles the event when a tile is placed on the game board. This method updates the game state
-		 * and GUI by displaying a message, updating the building view for the current player,
-		 * switching to the next player, and checking if the game should end based on the placed tile.
+		 * Handles what happens when a tile gets placed on the game board. This updates the game state,
+		 * shows a message about the tile, updates the current player's building view, updates their score,
+		 * and gets things ready for the next player. It also checks if the game should end based on the placed tile.
 		 *
 		 * @author Vrushabh Dhoke
 		 */
 		gui.setOnTilePlaced((p) -> {
-			// Display a message indicating which tile has been placed
+			// Show a message saying which tile was placed
 			gui.setMessage("Tile placed: " + p);
-//			classInstance.checkCoatOfArms(gui);
+			game.checkForEndGame();
+
 			// Get the current player's index
 			int currentPlayer = game.getCurrentPlayer();
+
+			// Get the current player's score and update it in the GUI
 			int currentPlayerScore = game.getPlayerScore(currentPlayer);
-			gui.setScore(currentPlayer, currentPlayerScore);
+			gui.setScore(currentPlayer, currentPlayerScore);  // Set the score for the current player
+
 			// Update the building view for the current player
 			gui.updateBuildingView(currentPlayer, p);
-			int currentPlayerIndex = game.getCurrentPlayer();  // Get current player from game logic
 
-
-
-
-			// Move to the next player in the game
-//			game.nextPlayer();
-
-			// Update the GUI to reflect the next player's state
-//			gui.showState();
-//			int nextPlayer = game.getCurrentPlayer();
-
-
-
-
+			// Grab the player's index again if you need it for other stuff
+			int currentPlayerIndex = game.getCurrentPlayer();  // This could be used later if needed
 		});
 
 
@@ -131,60 +123,12 @@ public class GameTemplate extends Application {
 			//gui.setMessage("track selection: " + gui.getSelectedTracks());
 			// Add a debug message to confirm the event triggers
 			System.out.println("Track selection changed: " + i);
-//			updateTrackSelection();
-//			gui.clearTrackSelection();
-//
-////			 Update the ability track when the track is selected
-//			List<Integer> selectedTracks = gui.getSelectedTracks();
-//			for (int trackIndex : selectedTracks) {
-//				Colour selectedColour = null;
-//				switch (trackIndex) {
-//					case 0:
-//						selectedColour = Colour.RED;
-//						break;
-//					case 1:
-//						selectedColour = Colour.BLUE;
-//						break;
-//					case 2:
-//						selectedColour = Colour.PURPLE;
-//						break;
-//					case 3:
-//						selectedColour = Colour.GREEN;
-//						break;
-//					case 4:
-//						selectedColour = Colour.YELLOW;
-//						break;
-//				}
-//				System.out.println(selectedColour);
-//				if (selectedColour != null) {
-//					// Update the ability track GUI for the selected color and current player
-//					int currentPlayer = gui.getSelectedPlayer();
-//
-//					game.getPlayerAbilityTrack(currentPlayer).updateTrackOnDiceSelection(selectedColour);
-//					Ability_Track playerTrack = game.getPlayerAbilityTrack(currentPlayer);
-//
-//					int nMarked = playerTrack.getMarked(selectedColour);
-//					int nBonusAvailable = playerTrack.getBonusAvailable(selectedColour);
-//					int nAbilityAvailable = playerTrack.getAbilityAvailable(selectedColour);
-//					int nBonusToNext = playerTrack.getBonusToNext(selectedColour);
-//					int nAbilityToNext = playerTrack.getAbilityToNext(selectedColour);
-//					playerTrack.displayTrackInfo(selectedColour);
-//					// Call the setTrackInfo method to update the GUI
-//					gui.setTrackInfo(currentPlayer, selectedColour.toString(),
-//							nMarked, nBonusAvailable, nAbilityAvailable,
-//							nBonusToNext, nAbilityToNext);
-//					gui.clearTrackSelection();
-//
-//					//gui.updateTrackInGUI(currentPlayer, selectedColour);
-//
-//				}
-//			}
 		});
 
 		/**
-		 * Handles game actions triggered by the GUI. Specifically, it listens for the "Reroll" action,
-		 * and if the game is active, it rolls the dice and updates the available dice and message in the GUI.
+		 * Handles the game actions such as "Reroll", "Next Round", and "Fill Ability".
 		 *
+		 * @param action The action performed by the player, such as "Reroll", "Next Round", or "Fill Ability".
 		 * @author Vrushabh Dhoke
 		 */
 		gui.setOnGameAction((action) -> {
@@ -192,7 +136,7 @@ public class GameTemplate extends Application {
 			if (game != null) {
 				if (action.equals("Reroll")) {
 
-					// Handle reroll logic as before
+					// Handle reroll logic
 					if (game.canReroll()) {
 						abc = true;
 						Colour[] rolledDice = game.rollDice();
@@ -210,14 +154,10 @@ public class GameTemplate extends Application {
 					game.initializeDice();
 					gui.showState();
 					gui.setMessage("Please reroll the dice");
-
-
 					gui.enableConfirmButton();
-					// Move to the next player in the game
 
 
 
-					// Get the current player and update the GUI to reflect the new player's state
 
 
 				} else if (action.equals("Fill Ability")) {
@@ -309,43 +249,7 @@ public class GameTemplate extends Application {
 			}
 		});
 
-
-
-
 		gui.setOnConfirm((s) -> {
-//			if (game != null) {
-//				int currentPlayer = game.getCurrentPlayer();
-//				String selectedTile = gui.getSelectedTile();
-//				int x = gui.getSelectedX();
-//				int y = gui.getSelectedY();
-//				int rotation = gui.getSelectedRotation();
-//
-//				System.out.println("Confirm clicked - Tile: " + selectedTile + ", X: " + x + ", Y: " + y + ", Rotation: " + rotation);
-//
-//				if (selectedTile != null && x != -1 && y != -1) {
-//					boolean canPlaceTile = game.canSelectTile(selectedTile);
-//					System.out.println("Can place tile: " + canPlaceTile);
-//
-//					if (canPlaceTile) {
-//						boolean tilePlaced = game.placeTile(selectedTile, x, y, rotation);
-//						System.out.println("Tile placed: " + tilePlaced);
-//
-//						if (tilePlaced) {
-//							gui.setFacadeSquare(currentPlayer, x, y, gui.getTileColour(selectedTile).toString(), true);
-//							gui.setMessage("Tile " + selectedTile + " placed successfully at (" + x + ", " + y + ") with rotation " + rotation);
-//							gui.clearTileSelection();
-//							gui.updatePlayerBoard(currentPlayer);
-//							game.nextPlayer();
-//						} else {
-//							gui.setMessage("Failed to place tile " + selectedTile + " at (" + x + ", " + y + ")");
-//						}
-//					} else {
-//						gui.setMessage("Tile " + selectedTile + " cannot be placed.");
-//					}
-//				} else {
-//					gui.setMessage("No tile selected or no coordinates chosen.");
-//				}
-//			}
 		});
 
 		gui.setOnPass((s) -> {
@@ -360,59 +264,58 @@ public class GameTemplate extends Application {
 
 
 
-	private void updateTrackSelection() {
-		List<Integer> selectedTracks = gui.getSelectedTracks();  // Get the selected tracks
-
-		for (int trackIndex : selectedTracks) {
-			Colour selectedColour = null;
-
-			// Determine the selected color based on track index
-			switch (trackIndex) {
-				case 0:
-					selectedColour = Colour.RED;
-					break;
-				case 1:
-					selectedColour = Colour.BLUE;
-					break;
-				case 2:
-					selectedColour = Colour.PURPLE;
-					break;
-				case 3:
-					selectedColour = Colour.GREEN;
-					break;
-				case 4:
-					selectedColour = Colour.YELLOW;
-					break;
-			}
-
-			System.out.println("Selected Colour: " + selectedColour);  // Debug to confirm the correct color is selected
-
-			if (selectedColour != null) {
-				// Update the ability track GUI for the selected color and current player
-				int currentPlayer = gui.getSelectedPlayer();
-
-				// Update the game logic with the selected track
-				game.getPlayerAbilityTrack(currentPlayer).updateTrackOnDiceSelection(selectedColour);
-				Ability_Track playerTrack = game.getPlayerAbilityTrack(currentPlayer);
-
-				// Fetch the updated information
-				int nMarked = playerTrack.getMarked(selectedColour);
-				int nBonusAvailable = playerTrack.getBonusAvailable(selectedColour);
-				int nAbilityAvailable = playerTrack.getAbilityAvailable(selectedColour);
-				int nBonusToNext = playerTrack.getBonusToNext(selectedColour);
-				int nAbilityToNext = playerTrack.getAbilityToNext(selectedColour);
-
-				// Update the GUI with the new track info
-				gui.setTrackInfo(currentPlayer, selectedColour.toString(),
-						nMarked, nBonusAvailable, nAbilityAvailable,
-						nBonusToNext, nAbilityToNext);
-
-				// Clear track selection after updating
-				gui.clearTrackSelection();
-			}
-		}
-	}
-
+//	private void updateTrackSelection() {
+//		List<Integer> selectedTracks = gui.getSelectedTracks();  // Get the selected tracks
+//
+//		for (int trackIndex : selectedTracks) {
+//			Colour selectedColour = null;
+//
+//			// Determine the selected color based on track index
+//			switch (trackIndex) {
+//				case 0:
+//					selectedColour = Colour.RED;
+//					break;
+//				case 1:
+//					selectedColour = Colour.BLUE;
+//					break;
+//				case 2:
+//					selectedColour = Colour.PURPLE;
+//					break;
+//				case 3:
+//					selectedColour = Colour.GREEN;
+//					break;
+//				case 4:
+//					selectedColour = Colour.YELLOW;
+//					break;
+//			}
+//
+//
+//			if (selectedColour != null) {
+//				// Update the ability track GUI for the selected color and current player
+//				int currentPlayer = gui.getSelectedPlayer();
+//
+//				// Update the game logic with the selected track
+//				game.getPlayerAbilityTrack(currentPlayer).updateTrackOnDiceSelection(selectedColour);
+//				Ability_Track playerTrack = game.getPlayerAbilityTrack(currentPlayer);
+//
+//				// Fetch the updated information
+//				int nMarked = playerTrack.getMarked(selectedColour);
+//				int nBonusAvailable = playerTrack.getBonusAvailable(selectedColour);
+//				int nAbilityAvailable = playerTrack.getAbilityAvailable(selectedColour);
+//				int nBonusToNext = playerTrack.getBonusToNext(selectedColour);
+//				int nAbilityToNext = playerTrack.getAbilityToNext(selectedColour);
+//
+//				// Update the GUI with the new track info
+//				gui.setTrackInfo(currentPlayer, selectedColour.toString(),
+//						nMarked, nBonusAvailable, nAbilityAvailable,
+//						nBonusToNext, nAbilityToNext);
+//
+//				// Clear track selection after updating
+//				gui.clearTrackSelection();
+//			}
+//		}
+//	}
+//
 
 
 
