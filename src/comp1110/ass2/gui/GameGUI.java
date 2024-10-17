@@ -221,10 +221,19 @@ public class GameGUI extends BorderPane {
 //            }
 //        });
         /**
-         * Handles the action for the confirm button when l. This method checks if a tile candidate
-         * is available, retrieves its properties, and attempts tleo place the tile in the game. If the tile
-         * is placed successfully, it updates the game state, switches the player, and updates the
-         * building view accordingly. If the tile cannot be placed or selected, appropriate messages are displayed.
+         * Handles the action for the confirm button. This method checks if a tile candidate
+         * is available, retrieves its properties, and tries to place the tile in the game.
+         * If the tile is successfully placed, it updates the game state, switches the player,
+         * and refreshes the building view. If the tile can't be placed or selected, it
+         * displays an appropriate message.
+         *
+         * - First, it checks if there's a tile selected (candidate).
+         * - Then, it retrieves the tile's name, position, rotation, and window layout.
+         * - It ensures that the current player is making the move, otherwise, it stops and informs them.
+         * - If the tile is valid and placeable, it places the tile on the board and updates the game state.
+         * - If the placement fails, it gives a failure message.
+         * - If the tile isn't selectable, it gives a message explaining that too.
+         * - After a successful placement, it disables the confirm button and clears the candidate selection.
          *
          * @author Vrushabh Dhoke
          */
@@ -256,18 +265,14 @@ public class GameGUI extends BorderPane {
                         setMessage("Tile " + tileName + " placed successfully at (" + x + ", " + y + ")");
                         b_confirm.setDisable(true);
                         game.resetRerollCounter();
-
-
-                        // Notify that the tile has been placed
                         if (onTilePlaced != null) {
                             onTilePlaced.accept(candidate);
                         }
-
                         // Clear the current candidate and deselect the library view
                         candidate = null;
                         library_view.clearSelection();
 
-                        // Don't automatically switch players here
+
                         showState();  // Update the view for the same player
                     } else {
                         setMessage("Failed to place tile " + tileName + " at (" + x + ", " + y + ")");
@@ -279,14 +284,6 @@ public class GameGUI extends BorderPane {
                 onConfirm.accept(b_confirm.getText());
             }
         });
-
-
-
-
-
-
-
-
 
         b_pass = new Button("Pass (player #)");
         controls.add(b_pass, 0, 2);

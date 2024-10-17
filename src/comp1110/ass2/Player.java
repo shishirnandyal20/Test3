@@ -74,6 +74,7 @@ public class Player {
      * @return true if the tile is successfully placed, false otherwise.
      * Author: Vrushabh Dhoke
      */
+
     public boolean placeTile(String tileName, int x, int y, int rotation, boolean[] windows) {
         int[][] tileShape = LibraryView.LibraryItem.tiles.get(tileName);
         if (tileShape == null) {
@@ -117,7 +118,7 @@ public class Player {
 
         blueAbilityActivated = false;  // Reset the blue ability
 
-        // Check for row/column completions after tile placement
+       checkCoatOfArms(boardState);
         checkCoatOfArmsForColumns(boardState);
         checkAllRowsForCompletion(boardState);
         checkAllColumnsForCompletion(boardState);
@@ -172,7 +173,7 @@ public class Player {
      * @param boardState The current state of the board.
      * Author: Vrushabh Dhoke
      */
-    public void checkCoatOfArms(GameGUI gui) {
+    public void checkCoatOfArms(char [][] boardState) {
         int[] rowsToCheck = {2, 4, 6};  // Rows to check
         int columns = 5;  // Number of columns
 

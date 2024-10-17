@@ -97,7 +97,7 @@ public class GameTemplate extends Application {
 		gui.setOnTilePlaced((p) -> {
 			// Display a message indicating which tile has been placed
 			gui.setMessage("Tile placed: " + p);
-			classInstance.checkCoatOfArms(gui);
+//			classInstance.checkCoatOfArms(gui);
 			// Get the current player's index
 			int currentPlayer = game.getCurrentPlayer();
 			int currentPlayerScore = game.getPlayerScore(currentPlayer);
