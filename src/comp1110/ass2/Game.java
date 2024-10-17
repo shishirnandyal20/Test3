@@ -384,4 +384,11 @@ public class Game {
 
 
 
+    public int[] endgame()
+    {
+        return scoresheet;
+    }
+
+
+
 }

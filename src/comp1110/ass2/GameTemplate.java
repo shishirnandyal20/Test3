@@ -205,6 +205,8 @@ public class GameTemplate extends Application {
 					game.nextPlayer();
 					gui.showState();
 					gui.setMessage("Please reroll the dice");
+					gui.enableConfirmButton();
+					checkForEndGame();
 					game.initializeDice();
 					// Move to the next player in the game
 
@@ -292,6 +294,8 @@ public class GameTemplate extends Application {
 					}
 				}
 			}
+			gui.clearTrackSelection();
+			
 		});
 
 
@@ -396,6 +400,19 @@ public class GameTemplate extends Application {
 				gui.clearTrackSelection();
 			}
 		}
+	}
+
+	public boolean checkForEndGame() {
+		for (Player player : game.players) {
+			if (player.getScore() >= 12) {
+				System.out.println("Player has reached 12 points. Ending the game.");
+				int [] fin = game.endgame();
+				gui.endGame(fin);
+				return true;
+
+			}
+		}
+		return false;
 	}
 
 

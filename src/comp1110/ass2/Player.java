@@ -19,7 +19,7 @@ public class Player {
     public final Map<String, TilePlacement> placedTiles;
     private final char[][] boardState;
     final boolean[][] tilePlacementTracker;
-    private int score = 0;
+    int score = 0;
     private GameGUI gui;
 
     private Set<String> tilee = new HashSet<>();
@@ -158,7 +158,7 @@ public class Player {
         }else {
             boardState[y][x]  = 'O';
         }
-            tilePlacementTracker[y][x] = true;
+        tilePlacementTracker[y][x] = true;
 
 
         blueAbilityActivated = false; // Reset the blue ability
@@ -203,7 +203,7 @@ public class Player {
 
             if (rowFilled) {
                 System.out.println("Coat of arms activated on row " + row + " from the bottom");
-                gui.setRowCoA(row,true);
+//                gui.setRowCoA(row,true);
                 rowsCompleted[i] = true;  // Mark this row as completed
             }
         }
@@ -239,7 +239,7 @@ public class Player {
 
             if (columnFilled) {
                 System.out.println("Coat of arms activated on column " + col);
-                gui.setRowCoA(col,true);
+//                gui.setRowCoA(col,true);
                 columnsCompleted[i] = true;  // Mark this column as completed
             }
         }
@@ -385,7 +385,7 @@ public class Player {
                     columnFilled = false;
                     break;
                 }
-                if (boardState[row][col] != 'O') {
+                if (boardState[row][col] != 'W') {
                     allWindows = false;  // Not all windows
                 }
             }
@@ -424,7 +424,7 @@ public class Player {
                     rowFilled = false;
                     break;
                 }
-                if (boardState[row][col] != 'O') {
+                if (boardState[row][col] != 'W') {
                     allWindows = false;  // Not all windows
                 }
             }

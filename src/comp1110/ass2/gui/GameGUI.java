@@ -4,17 +4,7 @@ import comp1110.ass2.Ability_Track;
 import comp1110.ass2.Game;
 import javafx.application.Platform;
 import javafx.scene.Node;
-import javafx.scene.control.Button;
-import javafx.scene.control.RadioButton;
-import javafx.scene.control.CheckBox;
-import javafx.scene.control.Toggle;
-import javafx.scene.control.ToggleGroup;
-import javafx.scene.control.TabPane;
-import javafx.scene.control.Tab;
-import javafx.scene.control.MenuButton;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Text;
@@ -251,7 +241,7 @@ public class GameGUI extends BorderPane {
                     if (game.placeTile(tileName, x, y, rotation, windows)) {
                         setMessage("Tile " + tileName + " placed successfully at (" + x + ", " + y + ")");
 
-
+                        b_confirm.setDisable(true);
                         // Notify that the tile has been placed
                         if (onTilePlaced != null) {
                             onTilePlaced.accept(candidate);
@@ -729,8 +719,15 @@ public class GameGUI extends BorderPane {
      */
     public void endGame(int[] finalScores) {
         Pane gameOverControls = makeGameOverControls(finalScores);
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Player: "+(game.getCurrentPlayer()+1)+" win the game");
+        alert.setHeaderText(null); // No header
+
+        // Display the alert and wait for the user to close it
+        alert.showAndWait();
         control_view.getChildren().clear();
         control_view.getChildren().add(gameOverControls);
+
     }
 
     /**
@@ -945,6 +942,12 @@ public class GameGUI extends BorderPane {
             default: return Colour.WHITE;     // Return white for unrecognized initials
         }
     }
+
+    public void enableConfirmButton() {
+        b_confirm.setDisable(false);
+    }
+
+
 
 
 
