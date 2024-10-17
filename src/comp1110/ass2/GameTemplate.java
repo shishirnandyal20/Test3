@@ -222,7 +222,15 @@ public class GameTemplate extends Application {
 
 				} else if (action.equals("Fill Ability")) {
 					// Handle "Fill Ability" button click
-
+					/**
+					 *the implementation of fill ability in gui
+					 * The following code will read the input from selectors and
+					 * check and update the colour of the input
+					 * also it controls parts of the pass turns ability
+					 * and determine when should the game ask the players to
+					 * start the next round
+					 * @author Jingyu
+					 */
 					// Get the selected tracks from the GUI
 					List<Integer> selectedTracks = gui.getSelectedTracks();
 

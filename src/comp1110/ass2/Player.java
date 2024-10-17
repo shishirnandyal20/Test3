@@ -196,7 +196,6 @@ public class Player {
 
             if (rowFilled) {
                 System.out.println("Coat of arms activated on row " + row + " from the bottom");
-                gui.setRowCoA(row, true);  // Mark the row as completed in the GUI
                 rowsCompleted[i] = true;  // Mark this row as completed
             }
         }
@@ -232,7 +231,6 @@ public class Player {
 
             if (columnFilled) {
                 System.out.println("Coat of arms activated on column " + col);
-                gui.setRowCoA(col, true);  // Mark the column as completed in the GUI
                 columnsCompleted[i] = true;  // Mark this column as completed
             }
         }
@@ -376,7 +374,7 @@ public class Player {
                     columnFilled = false;
                     break;
                 }
-                if (boardState[row][col] != 'O') {
+                if (boardState[row][col] != 'W') {
                     allWindows = false;  // Not all windows
                 }
             }
@@ -411,7 +409,7 @@ public class Player {
                     rowFilled = false;
                     break;
                 }
-                if (boardState[row][col] != 'O') {
+                if (boardState[row][col] != 'W') {
                     allWindows = false;  // Not all windows
                 }
             }

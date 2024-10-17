@@ -319,15 +319,29 @@ public class Game {
         rerollCounters[currentPlayer] = 0;
     }
 
+    /**
+     * A method to update the ability track for selected colour that takes in
+     * player index and selected color as parameters
+     * @author Jingyu
+     */
     // updateability_track
     public void updateAbilityTrackForPlayer(int playerIndex, Colour colour) {
         Ability_Track playerTrack = ability_tracks[playerIndex];
         playerTrack.updateTrackOnDiceSelection(colour);
     }
 
+    /**
+     *A getter for code in gametemplate to get the selected players' ability track
+     * @author Jingyu
+     */
     public Ability_Track getPlayerAbilityTrack(int playerIndex) {
         return ability_tracks[playerIndex];
     }
+
+    /**
+     *a method to help the ability track update to determine whether the player selected the usable dices.
+     * @author Jingyu
+     */
     public List<Colour> canSelectedDice() {
         List<Colour> remainingDice = new ArrayList<>();
         int removedCount = 0;
@@ -346,6 +360,10 @@ public class Game {
         return remainingDice;
     }
 
+    /**
+     *Code for red ability
+     * @author Jingyu
+     */
     public Colour[] rollDiceSpecific(List<Integer> diceIndicesToRoll) {
         Colour[] diceColors = new Colour[dice.length];
 
@@ -360,6 +378,10 @@ public class Game {
         return diceColors;
     }
 
+    /**
+     *A type transformer for colour and char
+     * @author Jingyu
+     */
     private Colour getTileColourFromChar(char colorChar) {
         switch (colorChar) {
             case 'R':

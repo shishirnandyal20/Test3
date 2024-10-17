@@ -2,6 +2,7 @@ package comp1110.ass2.gui;
 
 import comp1110.ass2.Ability_Track;
 import comp1110.ass2.Game;
+import comp1110.ass2.Player;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
