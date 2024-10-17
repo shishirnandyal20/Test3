@@ -20,7 +20,7 @@ public class Game {
     private final Dice[] dice;
     private int[] rerollCounters;  // Array to track rerolls for each player
     private static final int MAX_REROLLS = 2;  // Maximum rerolls allowed per player
-    private final TileMarker tileMarker;
+
     private int[] scoresheet;  // Array to store the scores for each player
     private boolean[] playersUsedDice;
     int np;  // Number of players
@@ -61,8 +61,8 @@ public class Game {
         // Set the current player to the first player
         currentPlayer = 0;
 
-        // Initialize the tile marker for the game
-        tileMarker = new TileMarker();
+
+
 
         // Initialize an array for five dice
         dice = new Dice[5];
