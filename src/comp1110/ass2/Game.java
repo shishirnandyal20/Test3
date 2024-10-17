@@ -350,6 +350,20 @@ public class Game {
         return remainingDice;
     }
 
+    public Colour[] rollDiceSpecific(List<Integer> diceIndicesToRoll) {
+        Colour[] diceColors = new Colour[dice.length];
+
+        // Roll only the dice specified in the diceIndicesToRoll list
+        for (int i = 0; i < dice.length; i++) {
+            if (diceIndicesToRoll.contains(i)) {
+                diceColors[i] = dice[i].roll();  // Roll the dice at this index
+            }
+        }
+
+        // Return the array of colors after the specified dice have been rolled
+        return diceColors;
+    }
+
     private Colour getTileColourFromChar(char colorChar) {
         switch (colorChar) {
             case 'R':
@@ -368,19 +382,19 @@ public class Game {
     }
 
 
-    public Colour[] rollDiceSpecific(List<Integer> diceIndicesToRoll) {
-        Colour[] diceColors = new Colour[dice.length];
-
-        // Roll only the dice specified in the diceIndicesToRoll list
-        for (int i = 0; i < dice.length; i++) {
-            if (diceIndicesToRoll.contains(i)) {
-                diceColors[i] = dice[i].roll();  // Roll the dice at this index
-            }
-        }
-
-        // Return the array of colors after the specified dice have been rolled
-        return diceColors;
-    }
+//    public Colour[] rollDiceSpecific(List<Integer> diceIndicesToRoll) {
+//        Colour[] diceColors = new Colour[dice.length];
+//
+//        // Roll only the dice specified in the diceIndicesToRoll list
+//        for (int i = 0; i < dice.length; i++) {
+//            if (diceIndicesToRoll.contains(i)) {
+//                diceColors[i] = dice[i].roll();  // Roll the dice at this index
+//            }
+//        }
+//
+//        // Return the array of colors after the specified dice have been rolled
+//        return diceColors;
+//    }
 
 
 

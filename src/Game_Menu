@@ -1,0 +1,50 @@
+How to Play the Game
+Introduction
+Welcome to our game! This document outlines the step-by-step instructions and workflows to operate the game. Follow the guide carefully to ensure a smooth and enjoyable gameplay experience.
+
+Game Workflow
+1. Select the Number of Players
+At the start of the game, you will see a set of checkboxes that allow you to select the number of players.
+Choose how many players will participate in the game (up to 4 players).
+2. Select AI Players
+After selecting the number of players, another set of checkboxes will appear to determine how many AI players will participate in the game.
+Check the box for each AI player you want to add to the game. The number of AI players must not exceed the number of total players.
+3. Start the Game
+Once the number of players and AI players is chosen, press the Start button to initiate the game.
+The game will initialize, and the first player's round will begin.
+4. First Round: Reroll Dice
+In the first player’s round, navigate to the Action dropdown menu and select the Reroll option to roll all five dice.
+The dice roll will determine which tiles are available for the player to choose from.
+5. Place a Tile
+After rerolling the dice, you can select a placable tile from the available options that match the dice colors.
+The board will guide you with messages. If a tile cannot be selected, the message "Cannot select Tilename" will appear.
+Click on the tile you wish to place on the board and position it according to the board layout.
+6. Tile Placement Options
+After positioning your tile on the board, use the following keys to choose which part of the tile will not have a window:
+Press 1, 2, 3, 4, or 5 on the keyboard to select the corresponding part of the tile that will not have a window.
+7. Confirm Tile Placement
+Once you have finalized the tile’s position and chosen the sections without windows, press the Confirm(Player) button to confirm the placement.
+The system will validate your tile placement, and you can continue to the next step.
+8. Pass the Turn
+After confirming the tile placement, press the Pass(Player) button to pass the turn to the next player.
+The game will automatically switch to the next player’s turn.
+9. Fill the Ability Track
+After each tile placement, the game will instruct you to select the checkbox for the available color dice to fill your ability track.
+To fill the ability track:
+Choose a color by checking the box next to the corresponding ability track on the game interface.
+Go to the Action dropdown menu and select Fill Ability.
+If the selected color is applicable, the game will allow you to fill the ability and proceed to the next player’s turn.
+10. Select the Next Round
+After each player has placed their first tile, the player who placed the first tile in the game will be prompted with a message to Select Next Round.
+Go to the Action dropdown menu and select the Next Round button to start the next round.
+The next round will begin with the player who comes after the last player to place a tile in the previous round.
+11. Reroll Dice for New Round
+At the beginning of each new round, the player should go to the Action dropdown menu and select the Reroll option to roll all five dice.
+This will determine the new tile options for that round.
+12. Track Ability and Score Progress
+Throughout the game, the board will keep track of each player's ability track and score.
+Continue following the workflow until the game end conditions are met.
+Game End Conditions
+The game will automatically notify all players when any game end conditions are met. These conditions typically include reaching a certain number of placed tiles or fulfilling the ability track requirements for all players.
+
+Enjoy your game!
