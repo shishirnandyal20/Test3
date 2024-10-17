@@ -9,7 +9,7 @@ import javafx.scene.shape.StrokeLineJoin;
 import javafx.scene.control.CheckBox;
 import javafx.geometry.Pos;
 
-class DiceView extends GridPane {
+public class DiceView extends GridPane {
 
     static final int DICE_WIDTH = 60;
 
@@ -18,7 +18,7 @@ class DiceView extends GridPane {
     private CheckBoxGroup selected;
 
     // Make the constructor non-public
-    DiceView(int width) {
+    public DiceView(int width) {
         super();
         setHgap(5);
         setVgap(5);
@@ -44,7 +44,7 @@ class DiceView extends GridPane {
         return selected;
     }
 
-    void show(List<String> diceToShow) {
+    public void show(List<String> diceToShow) {
         assert (diceToShow.size() <= maxShowing);
         for (int i = 0; i < diceToShow.size(); i++) {
             this.dice[i].setVisible(true);
@@ -56,5 +56,17 @@ class DiceView extends GridPane {
         selected.enableRange(0, diceToShow.size());
         selected.disableRange(diceToShow.size(), maxShowing);
     }
+
+    public void disableDice(List<Integer> diceIndices) {
+        for (int i : diceIndices) {
+            if (i >= 0 && i < maxShowing) {
+                dice[i].setDisable(true);  // Disable the dice rectangle
+                selected.getCheckBox(i).setDisable(true);  // Disable the corresponding checkbox
+            }
+        }
+    }
+
+
+
 
 }

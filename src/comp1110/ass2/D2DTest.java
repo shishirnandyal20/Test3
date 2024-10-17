@@ -11,7 +11,8 @@
 //
 //    .
 //
-//    // This method runs before each test, setting up a new ScoreSheet instance with two players.
+//    // This method runs before each test, setting up a new ScoreSheet instance with two
+//    players.
 //    @Before
 //    public void setUp() {
 //        scoreSheet = new ScoreSheet();
