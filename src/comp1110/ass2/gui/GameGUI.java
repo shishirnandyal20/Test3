@@ -78,6 +78,9 @@ public class GameGUI extends BorderPane {
     private Placement candidate = null;
     private int candidate_index = -1;
     public void setGame(Game game) {
+
+
+
         this.game = game;
     }
 
@@ -89,6 +92,7 @@ public class GameGUI extends BorderPane {
         FlowPane npPane = new FlowPane();
         npPane.setHgap(2);
         npPane.getChildren().add(new Text("Number of players:"));
+
         for (int i = 2; i <= 4; i++) {
             RadioButton b = new RadioButton(Integer.toString(i));
             b.setToggleGroup(np);
@@ -217,8 +221,8 @@ public class GameGUI extends BorderPane {
 //            }
 //        });
         /**
-         * Handles the action for the confirm button when clicked. This method checks if a tile candidate
-         * is available, retrieves its properties, and attempts to place the tile in the game. If the tile
+         * Handles the action for the confirm button when l. This method checks if a tile candidate
+         * is available, retrieves its properties, and attempts tleo place the tile in the game. If the tile
          * is placed successfully, it updates the game state, switches the player, and updates the
          * building view accordingly. If the tile cannot be placed or selected, appropriate messages are displayed.
          *
@@ -250,6 +254,8 @@ public class GameGUI extends BorderPane {
                 if (game.canSelectTile(tileName)) {
                     if (game.placeTile(tileName, x, y, rotation, windows)) {
                         setMessage("Tile " + tileName + " placed successfully at (" + x + ", " + y + ")");
+                        b_confirm.setDisable(true);
+                        game.resetRerollCounter();
 
 
                         // Notify that the tile has been placed
@@ -302,6 +308,7 @@ public class GameGUI extends BorderPane {
             // Update the message to indicate which player’s turn it is
             int nextPlayer = game.getCurrentPlayer();
             setMessage("Player " + (nextPlayer + 1) + " Select Dice to fill your ability track.");
+
         });
 
 
@@ -667,23 +674,28 @@ public class GameGUI extends BorderPane {
 
     /**
      * Toggle display status of the coat-of-arms next to a row.
+     * @param player The player whose building should be updated
+     *        (0 to number of players - 1).
      * @param y The row index. Note that this must be one of 1, 3 or 5.
      * @param highlightOn Whether the CoA should be highlighted (shown
      *        in gold colour) or not (shown in black).
      */
     public void setRowCoA(int y, boolean highlightOn) {
-        building_view.setRowCoA(y, highlightOn);
+        building_view.setRowCoA(game.getCurrentPlayer(), y, highlightOn);
     }
 
     /**
      * Toggle display status of the coat-of-arms on top of a column
-     * @param x The row index. Note that this must be one of 1 or 3.
+     * @param player The player whose building should be updated
+     *        (0 to number of players - 1).
+     * @param y The row index. Note that this must be one of 1 or 3.
      * @param highlightOn Whether the CoA should be highlighted (shown
      *        in gold colour) or not (shown in black).
      */
     public void setColumnCoA(int x, boolean highlightOn) {
-        building_view.setColumnCoA(x, highlightOn);
+        building_view.setColumnCoA(game.getCurrentPlayer(), x, highlightOn);
     }
+
 
     /**
      * Set/update the information to be shown for one of a player's
@@ -949,6 +961,8 @@ public class GameGUI extends BorderPane {
 
 
 
-
+    public void enableConfirmButton() {
+        b_confirm.setDisable(false);
+    }
 
 }

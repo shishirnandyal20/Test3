@@ -41,6 +41,7 @@ public class Game {
         rerollCounters = new int[numPlayers];
         // Initialize the player array with the specified number of players
         players = new Player[numPlayers];
+
         ability_tracks = new Ability_Track[numPlayers];
         scoresheet = new int[numPlayers];  // Initialize scoresheet to track scores for each player
 

@@ -14,6 +14,7 @@ public class GameTemplate extends Application {
 
 	GameGUI gui;
 	Game game;
+	boolean abc =false;
 	Player[] players;
 
 	int count = 0;
@@ -21,6 +22,7 @@ public class GameTemplate extends Application {
 
 	@Override
 	public void start(Stage stage) throws Exception {
+		Player classInstance = new Player(5,9);
 		gui = new GameGUI(); // Initialize GUI
 		Scene scene = new Scene(gui, GameGUI.WINDOW_WIDTH, GameGUI.WINDOW_HEIGHT);
 
@@ -95,7 +97,7 @@ public class GameTemplate extends Application {
 		gui.setOnTilePlaced((p) -> {
 			// Display a message indicating which tile has been placed
 			gui.setMessage("Tile placed: " + p);
-
+			classInstance.checkCoatOfArms(gui);
 			// Get the current player's index
 			int currentPlayer = game.getCurrentPlayer();
 			int currentPlayerScore = game.getPlayerScore(currentPlayer);
@@ -189,8 +191,10 @@ public class GameTemplate extends Application {
 			// Check if the game is active and handle different actions
 			if (game != null) {
 				if (action.equals("Reroll")) {
+
 					// Handle reroll logic as before
 					if (game.canReroll()) {
+						abc = true;
 						Colour[] rolledDice = game.rollDice();
 						gui.setAvailableDice(Arrays.stream(rolledDice)
 								.map(Colour::toString)
@@ -203,9 +207,12 @@ public class GameTemplate extends Application {
 				} else if (action.equals("Next Round")) {
 					// Handle "Next Round" button click
 					game.nextPlayer();
+					game.initializeDice();
 					gui.showState();
 					gui.setMessage("Please reroll the dice");
-					game.initializeDice();
+
+
+					gui.enableConfirmButton();
 					// Move to the next player in the game
 
 

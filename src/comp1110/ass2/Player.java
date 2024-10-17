@@ -9,72 +9,72 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * This class represents a Player's building facade.
- * It handles tile placements, tracking the board state, and scoring based on rows and columns filled.
+ * Represents a player's facade in the game, responsible for tile placement, board state management,
+ * and scoring mechanisms. Includes special abilities that can alter tile placement behavior.
+ *
  * Author: Vrushabh Dhoke
  */
 public class Player {
-    private final int width;
-    private final int height;
-    public final Map<String, TilePlacement> placedTiles;
-    private final char[][] boardState;
-    final boolean[][] tilePlacementTracker;
-    private int score = 0;
-    private GameGUI gui;
+    private final int width;   // Width of the player's board
+    private final int height;  // Height of the player's board
+    public final Map<String, TilePlacement> placedTiles;  // Tracks tiles placed on the board
+    private final char[][] boardState;  // Stores the current state of the board
+    final boolean[][] tilePlacementTracker;  // Tracks where tiles are placed on the board
+    private int score = 0;  // Player's current score
+    private GameGUI gui;  // Reference to the graphical user interface
 
-    private Set<String> tilee = new HashSet<>();
+    private Set<String> tilee = new HashSet<>();  // Set to store tile names
 
-    private boolean blueAbilityActivated;
+    private boolean blueAbilityActivated;  // Tracks if the blue ability is activated
 
-    private boolean[] rowsScored = new boolean[9];  // To track if rows have been scored
-    private boolean[] columnsScored = new boolean[5];  // To track if columns have been scored (assuming 5 columns)
+    private boolean[] rowsScored = new boolean[9];  // Tracks which rows have been scored
+    private boolean[] columnsScored = new boolean[5];  // Tracks which columns have been scored
 
-    private boolean[] rowsCompleted = {false, false, false};  // Flags for specific rows (2, 4, 6)
-    private boolean[] columnsCompleted = {false, false};  // Flags for specific columns (2 and 4)
+    private boolean[] rowsCompleted = {false, false, false};  // Tracks completion of rows 2, 4, and 6
+    private boolean[] columnsCompleted = {false, false};  // Tracks completion of columns 2 and 4
 
-    private boolean[] activatedRows = new boolean[9];  // Flags for all rows
-    private boolean[] activatedColumns = new boolean[5];  // Flags for all columns
+    private boolean[] activatedRows = new boolean[9];  // Flags to track row activations
+    private boolean[] activatedColumns = new boolean[5];  // Flags to track column activations
 
 
     /**
-     * Constructor to initialize a player's board of given width and height.
+     * Initializes a player's board with the specified width and height.
+     * Also sets up the initial board state and tile placement tracker.
      *
      * @param width  The width of the player's board.
      * @param height The height of the player's board.
      * Author: Vrushabh Dhoke
      */
     public Player(int width, int height) {
-
         this.width = width;
         this.height = height;
         this.placedTiles = new HashMap<>();
         this.boardState = new char[height][width];
         this.tilePlacementTracker = new boolean[height][width];
+        this.gui = gui;
 
         // Initialize the board and tracker
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-                boardState[y][x] = '.';
-                tilePlacementTracker[y][x] = false;
+                boardState[y][x] = '.';  // Empty cell
+                tilePlacementTracker[y][x] = false;  // No tile placed initially
             }
         }
     }
 
-
     /**
-     * Places a tile on the player's board if it does not overlap with existing tiles
-     * and at least one square "rests on" either the base or another placed tile.
+     * Places a tile on the player's board if it meets the placement criteria.
+     * The tile must not overlap existing tiles and must rest on the base or another tile.
      *
      * @param tileName The name of the tile to be placed.
-     * @param x        The x-coordinate of where the tile is placed.
-     * @param y        The y-coordinate of where the tile is placed.
-     * @param rotation The rotation of the tile.
-     * @param windows  A boolean array indicating which parts of the tile are windows.
+     * @param x The x-coordinate where the tile is placed.
+     * @param y The y-coordinate where the tile is placed.
+     * @param rotation The rotation applied to the tile.
+     * @param windows A boolean array indicating which parts of the tile are windows.
      * @return true if the tile is successfully placed, false otherwise.
      * Author: Vrushabh Dhoke
      */
     public boolean placeTile(String tileName, int x, int y, int rotation, boolean[] windows) {
-
         int[][] tileShape = LibraryView.LibraryItem.tiles.get(tileName);
         if (tileShape == null) {
             return false;  // Invalid tile shape
@@ -82,22 +82,21 @@ public class Player {
 
         int[][] rotatedShape = rotateTileShape(tileShape, rotation);
 
-        // Check bounds and overlapping tiles
+        // Ensure the tile is within bounds and does not overlap
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
             int tileY = y + rotatedShape[1][i];
             if (tileX < 0 || tileX >= width || tileY < 0 || tileY >= height || boardState[tileY][tileX] != '.') {
-                return false;  // Tile is out of bounds or overlaps an existing tile
+                return false;  // Out of bounds or overlaps existing tiles
             }
         }
 
-        // Check if at least one square "rests on" either the base or another tile
+        // Ensure at least one square rests on the base or another tile
         boolean restsOnBaseOrTile = false;
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
             int tileY = y + rotatedShape[1][i];
 
-            // Ensure the tile rests on the base (y == 0) or another placed tile
             if (tileY == 0 || boardState[tileY - 1][tileX] != '.') {
                 restsOnBaseOrTile = true;
                 break;
@@ -108,138 +107,131 @@ public class Player {
             return false;  // Tile must rest on the base or another tile
         }
 
-        // Place the tile and mark the placement tracker
+        // Place the tile on the board and update the placement tracker
         for (int i = 0; i < rotatedShape[0].length; i++) {
             int tileX = x + rotatedShape[0][i];
             int tileY = y + rotatedShape[1][i];
-            if (blueAbilityActivated){
-                boardState[tileY][tileX] = 'W'; // All tiles will be windows when ability activated
-            }else {
-                boardState[tileY][tileX] = windows[i] ? 'W' : 'O';
-            }
+            boardState[tileY][tileX] = blueAbilityActivated ? 'W' : (windows[i] ? 'W' : 'O');
             tilePlacementTracker[tileY][tileX] = true;
         }
 
-        blueAbilityActivated = false; // Reset the blue ability
+        blueAbilityActivated = false;  // Reset the blue ability
 
         // Check for row/column completions after tile placement
-        checkCoatOfArms(boardState);
         checkCoatOfArmsForColumns(boardState);
         checkAllRowsForCompletion(boardState);
         checkAllColumnsForCompletion(boardState);
-
-
-        return true;
-    }
-    //for blue ability
-    public void setBlueAbilityActivated(boolean activated){this.blueAbilityActivated = activated;}
-
-    //for purple ability
-    public boolean placeSingleSquareTile(int x,int y){
-        if (x<0|| x >= width || y<0||y>=height){
-            return false; // check out of bound
-        }
-        if(boardState[y][x]!='.'){
-            return false; //check overlapping
-        }
-
-        // Check if the square "rests on" either the base or another tile
-        boolean restsOnBaseOrTile = false;
-        if (y == 0 || boardState[y - 1][x] != '.') {
-            restsOnBaseOrTile = true;
-        }
-        if (!restsOnBaseOrTile) {
-            return false;  // Tile must rest on the base or another tile
-        }
-
-        //Place the square
-        if (blueAbilityActivated){
-            boardState[y][x] = 'W'; // All tiles will be windows when blue ability activated
-        }else {
-            boardState[y][x]  = 'O';
-        }
-            tilePlacementTracker[y][x] = true;
-
-
-        blueAbilityActivated = false; // Reset the blue ability
-
-        //Check for row/column completions after tile placement
-//        checkCoatOfArms(boardState);
-//        checkCoatOfArmsForColumns(boardState);
-//        checkAllRowsForCompletion(boardState);
-//        checkAllColumnsForCompletion(boardState);
-
 
         return true;
     }
 
     /**
-     * Checks if specific rows (2, 4, 6 from the bottom) are fully filled with tiles.
-     * This method prints a message when a "coat of arms" is activated.
+     * Activates the blue ability, which causes all placed tiles to become windows.
+     *
+     * @param activated Whether the blue ability is activated.
+     * Author: Vrushabh Dhoke
+     */
+    public void setBlueAbilityActivated(boolean activated) {
+        this.blueAbilityActivated = activated;
+    }
+
+    /**
+     * Places a single square tile on the board, following the same placement rules.
+     * This is used when the purple ability is activated.
+     *
+     * @param x The x-coordinate where the tile is placed.
+     * @param y The y-coordinate where the tile is placed.
+     * @return true if the tile is successfully placed, false otherwise.
+     * Author: Vrushabh Dhoke
+     */
+    public boolean placeSingleSquareTile(int x, int y) {
+        if (x < 0 || x >= width || y < 0 || y >= height) {
+            return false;  // Out of bounds
+        }
+        if (boardState[y][x] != '.') {
+            return false;  // Overlapping tile
+        }
+
+        // Ensure the tile rests on the base or another tile
+        boolean restsOnBaseOrTile = y == 0 || boardState[y - 1][x] != '.';
+        if (!restsOnBaseOrTile) {
+            return false;  // Tile must rest on base or another tile
+        }
+
+        boardState[y][x] = blueAbilityActivated ? 'W' : 'O';
+        tilePlacementTracker[y][x] = true;
+        blueAbilityActivated = false;  // Reset the blue ability
+
+        return true;
+    }
+
+    /**
+     * Checks if specific rows (2, 4, 6) are fully filled with tiles and activates
+     * the "coat of arms" when a row is completed.
      *
      * @param boardState The current state of the board.
      * Author: Vrushabh Dhoke
      */
-    public void checkCoatOfArms(char[][] boardState) {
-        int[] rowsToCheck = {2, 4, 6};  // Rows to check from the bottom
-        int columns = 5;  // Number of columns on the board
+    public void checkCoatOfArms(GameGUI gui) {
+        int[] rowsToCheck = {2, 4, 6};  // Rows to check
+        int columns = 5;  // Number of columns
 
         for (int i = 0; i < rowsToCheck.length; i++) {
             int row = rowsToCheck[i];
 
             if (rowsCompleted[i]) {
-                continue;  // Skip rows that have already been completed
+                continue;  // Skip completed rows
             }
 
             boolean rowFilled = true;
 
-            // Check each column of the row
+            // Check each column in the row
             for (int col = 0; col < columns; col++) {
                 if (boardState[7 - row][col] == '.') {
-                    rowFilled = false;  // The row is not fully filled
+                    rowFilled = false;  // Row not fully filled
                     break;
                 }
             }
 
             if (rowFilled) {
                 System.out.println("Coat of arms activated on row " + row + " from the bottom");
-                gui.setRowCoA(row,true);
+                gui.setRowCoA(row, true);  // Mark the row as completed in the GUI
                 rowsCompleted[i] = true;  // Mark this row as completed
             }
         }
     }
 
     /**
-     * Checks if specific columns (2 and 4) are fully filled with tiles.
-     * Activates a "coat of arms" if the columns are filled.
+     * Checks if specific columns (2 and 4) are fully filled with tiles and activates
+     * the "coat of arms" when a column is completed.
      *
      * @param boardState The current state of the board.
      * Author: Vrushabh Dhoke
      */
     public void checkCoatOfArmsForColumns(char[][] boardState) {
         int[] columnsToCheck = {2, 4};  // Columns to check
-        int rows = boardState.length;  // Number of rows in the board
+        int rows = boardState.length;  // Number of rows
 
         for (int i = 0; i < columnsToCheck.length; i++) {
             int col = columnsToCheck[i];
 
             if (columnsCompleted[i]) {
-                continue;  // Skip columns that have already been completed
+                continue;  // Skip completed columns
             }
 
             boolean columnFilled = true;
 
-            // Check each row of the column
+            // Check each row in the column
             for (int row = 0; row < rows; row++) {
                 if (boardState[row][col] == '.') {
-                    columnFilled = false;  // Column is not fully filled
+                    columnFilled = false;  // Column not fully filled
                     break;
                 }
             }
 
             if (columnFilled) {
                 System.out.println("Coat of arms activated on column " + col);
-                gui.setRowCoA(col,true);
+                gui.setRowCoA(col, true);  // Mark the column as completed in the GUI
                 columnsCompleted[i] = true;  // Mark this column as completed
             }
         }
@@ -255,9 +247,7 @@ public class Player {
     private boolean isRowFilled(int rowIndex) {
         for (int col = 0; col < boardState[0].length; col++) {
             char cell = boardState[rowIndex][col];
-            if (cell == 'W' || cell == 'O') {
-                continue;  // Valid cell
-            } else {
+            if (cell != 'W' && cell != 'O') {
                 System.out.println("Row " + rowIndex + " is not filled (invalid cell at column " + col + ").");
                 return false;  // Row is not fully filled
             }
@@ -266,15 +256,15 @@ public class Player {
     }
 
     /**
-     * Prints the current state of the player's board for debugging.
+     * Prints the current state of the player's board for debugging purposes.
      * Author: Vrushabh Dhoke
      */
     public void printBoard() {
-        for (int y = height - 1; y >= 0; y--) {
+        for (int y = height - 1; y >= 0; y--) {  // Print from top to bottom
             for (int x = 0; x < width; x++) {
                 System.out.print(boardState[y][x] + " ");
             }
-            System.out.println();
+            System.out.println();  // Newline after each row
         }
     }
 
@@ -301,7 +291,7 @@ public class Player {
     /**
      * Rotates the given tile shape by the specified rotation value (90-degree steps).
      *
-     * @param shape    The shape of the tile as x and y offsets.
+     * @param shape The shape of the tile as x and y offsets.
      * @param rotation The rotation value (0, 90, 180, or 270 degrees).
      * @return The new rotated tile shape.
      * Author: Vrushabh Dhoke
@@ -391,11 +381,7 @@ public class Player {
             }
 
             if (columnFilled) {
-                if (allWindows) {
-                    score += 4;  // Column filled with windows
-                } else {
-                    score += 2;  // Mixed column
-                }
+                score += allWindows ? 4 : 2;  // Update score based on tile type
                 System.out.println("Column " + col + " completed. Current Score: " + score);
                 columnsScored[col] = true;
             }
@@ -430,11 +416,7 @@ public class Player {
             }
 
             if (rowFilled) {
-                if (allWindows) {
-                    score += 2;  // Row filled with windows
-                } else {
-                    score += 1;  // Mixed row
-                }
+                score += allWindows ? 2 : 1;  // Update score based on tile type
                 System.out.println("Row " + row + " completed. Current Score: " + score);
                 rowsScored[row] = true;
             }
@@ -442,7 +424,7 @@ public class Player {
     }
 
     /**
-     * Activates a specific row.
+     * Activates a specific row, marking it as activated in the game logic.
      *
      * @param rowIndex The index of the row to activate.
      * Author: Vrushabh Dhoke
@@ -452,7 +434,7 @@ public class Player {
     }
 
     /**
-     * Activates a specific column.
+     * Activates a specific column, marking it as activated in the game logic.
      *
      * @param colIndex The index of the column to activate.
      * Author: Vrushabh Dhoke
