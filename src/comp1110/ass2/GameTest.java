@@ -126,15 +126,7 @@ public class GameTest {
         assertFalse(result); // Tile should not be placeable due to overlap
     }
 
-    /**
-     * Tests tile rotation to ensure that rotated shapes are handled properly.
-     */
-//    @Test
-//    public void testTileRotation() {
-//        char[][] boardState = player.getBoardState();
-//        boolean result = tilePlacement.isValidPlacement(boardState, "R3", 2, 2, 1); // 90-degree rotation
-//        assertTrue(result); // Tile should be placeable after rotation
-//    }
+
 
 
 
@@ -209,20 +201,7 @@ public class GameTest {
         assertEquals(0, score); // Initial score should be 0
     }
 
-    /**
-     * Tests if the game ends when a player reaches 12 points.
-     */
-//    @Test
-//    public void testEndGameAt12Points() {
-//        // Simulate score increment to 12 points
-//        player.checkAllRowsForCompletion(player.getBoardState());
-//        player.score = 12;
-//
-//        // Call the method that checks for game end
-////        game.checkForEndGame();
-//
-//
-//    }
+
 
     /**
      * Tests placing a tile at the very edge of the board.
