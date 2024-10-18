@@ -77,7 +77,7 @@ class Dice {
     }
 }
 
-// Tile Class
+// Tile Class, aut:Shishir Nandyal
 class Tile {
     private int size;
     private boolean isUsed;
@@ -133,7 +133,7 @@ class Building {
     }
 }
 
-// Ability Class
+// Ability Class aut:Shishir Nandyal
 class Ability {
     private AbilityType type;
     private int level;
