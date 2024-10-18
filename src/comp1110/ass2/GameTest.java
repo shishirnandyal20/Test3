@@ -3,6 +3,7 @@ package comp1110.ass2;
 
 
 import org.junit.jupiter.api.BeforeEach;
+import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import comp1110.ass2.Game;
@@ -55,12 +56,13 @@ public class GameTest {
 
     /**
      * Tests that the game prevents rerolling when the max reroll limit is reached.
+     * Shishir Nandyal
      */
     @Test
-    public void testMaxRerollsReached() {
+    public void testMaxRerolls() {
         // Test that rerolling is blocked after the max reroll count is reached
         game.incrementRerollCounter();
-        game.incrementRerollCounter(); // After two rerolls
+        game.incrementRerollCounter(); // after two rerolls
         assertFalse(game.canReroll()); // Player should not be able to reroll
     }
 
@@ -93,26 +95,31 @@ public class GameTest {
 
 
     /**
-     * Tests placing a tile in a valid position on the board.
+     * This tests properly changes the color of the specified dice.
+     * @author Shishir Nandyal
      */
     @Test
-    public void testValidTilePlacement() {
-        // Test placing a tile in a valid position on the player's board
-        char[][] boardState = player.getBoardState();
-        boolean result = tilePlacement.isValidPlacement(boardState, "R2", 0, 1, 0);
-        assertTrue(result); // Tile should be placeable at (1, 1)
+    public void testChangeDiceColor() {
+        DiceRoller roller = new DiceRoller();
+        roller.rollAllDice();  // Initial roll
+
+        // Change the color of the first two dice to BLUE
+        roller.changeDiceColor(Colour.BLUE, Arrays.asList(0, 1));
+
+        assertEquals(Colour.BLUE, roller.getDiceList().get(0).getColor(), "First die should be BLUE");
+        assertEquals(Colour.BLUE, roller.getDiceList().get(1).getColor(), "Second die should be BLUE");
     }
 
     /**
-     * Tests placing a tile outside the boundaries of the board.
+     * Test to see placing a tile in a valid position.
      */
     @Test
-    public void testInvalidTilePlacement_OutOfBounds() {
-        // Test placing a tile outside the bounds of the board
-        char[][] boardState = player.getBoardState();
-        boolean result = tilePlacement.isValidPlacement(boardState, "R2", 5, 9, 0); // Out of bounds
-        assertFalse(result); // Tile should not be placeable
+    public void testTilePlacementValid(){
+        char[][] boardState = player.getBoardState(); //Placing Tile in valid position on board
+        boolean result = tilePlacement.isValidPlacement(boardState,"R2",0,1,0);
+        assertTrue(result); // Placed at (1,1)
     }
+
 
     /**
      * Tests placing a tile where another tile already exists (causing overlap).
@@ -126,6 +133,16 @@ public class GameTest {
         assertFalse(result); // Tile should not be placeable due to overlap
     }
 
+    /**
+     * Tests placing a tile outside the boundaries of the board.
+     */
+    @Test
+    public void testInvalidTilePlacement_OutOfBounds() {
+        // Test placing a tile outside the bounds of the board
+        char[][] boardState = player.getBoardState();
+        boolean result = tilePlacement.isValidPlacement(boardState, "R2", 5, 9, 0); // Out of bounds
+        assertFalse(result); // Tile should not be placeable
+    }
 
 
 
@@ -214,13 +231,12 @@ public class GameTest {
     }
 
     /**
-     * Tests placing a tile that is not resting on the base or other tiles.
-     * Ensures the game prevents such placements as per the rules.
+     * Test placing a tile that is not resting on other tiles or base.
+     * This makes sure game prevents such palcements as per rules.
      */
     @Test
     public void testTilePlacementWithoutSupport() {
         boolean result = player.placeTile("R2", 1, 5, 0, new boolean[]{false, false});  // Not resting on base or other tiles
         assertFalse(result);  // Tile should not be placed without base or tile support
     }
-
 }
