@@ -894,27 +894,57 @@ public class GameGUI extends BorderPane {
      *
      * @author Vrushabh Dhoke
      */
-    public void updateBuildingView(int playerIndex, Placement placement) {
+   public void updateBuildingView(int playerIndex, Placement placement) {
         // Retrieve details about the tile being placed
         String tileName = placement.getTileName();
         int x = placement.getX();
         int y = placement.getY();
-        Colour colour = getTileColour(tileName); // Get the color corresponding to the tile name
+
+        char colorChar = tileName.charAt(0);
+        Colour colour;
+
+        // Set the color based on the first character of the tile name
+        switch(colorChar) {
+            case 'R':
+                colour = Colour.RED; // Red
+                break;
+            case 'B':
+                colour = Colour.BLUE; // Blue
+                break;
+            case 'G':
+                colour = Colour.GREEN; // Green
+                break;
+            case 'P':
+                colour = Colour.PURPLE; // Purple
+                break;
+            case 'Y':
+                colour = Colour.YELLOW; // Yellow
+                break;
+            default:
+                colour = Colour.WHITE; // Fallback color
+                break;
+        }
+
+        int tileLength = Character.getNumericValue(tileName.charAt(1));
 
         // Create a LibraryItem object based on the placement details
         LibraryView.LibraryItem item = new LibraryView.LibraryItem(placement);
 
-        // Set the squares in the building view for the specified tile placement
-        for (int i = 0; i < item.getSize(); i++) {
-            int tileX = x + item.getX(i);
-            int tileY = y + item.getY(i);
-            boolean window = placement.getWindow(i); // Get the window state for the current tile
-            building_view.setSquare(playerIndex, tileX, tileY, colour, window);
+        int loopIndex = 0;
+        while (loopIndex < tileLength) {
+            for (int i = 0; i < item.getSize(); i++) {
+                int tileX = x + item.getX(i);
+                int tileY = y + item.getY(i);
+                boolean window = placement.getWindow(i); // Get the window state for the current tile
+                building_view.setSquare(playerIndex, tileX, tileY, colour, window);
+            }
+            loopIndex++;
         }
 
         // Refresh the display to show the updated building view
         building_view.show(playerIndex);
     }
+
 
 
     /**
