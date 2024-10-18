@@ -1,5 +1,5 @@
 package comp1110.ass2;
-
+//the one what works!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 import comp1110.ass2.gui.*;
 
 import javafx.application.Application;
@@ -295,7 +295,7 @@ public class GameTemplate extends Application {
 				}
 			}
 			gui.clearTrackSelection();
-			
+
 		});
 
 
